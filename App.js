@@ -38,6 +38,9 @@ import UnitConverterScreen from './src/screens/UnitConverterScreen';
 import WordCounterScreen from './src/screens/WordCounterScreen';
 import CaseConverterScreen from './src/screens/CaseConverterScreen';
 import StopwatchScreen from './src/screens/StopwatchScreen';
+import CountdownScreen from './src/screens/CountdownScreen';
+import PasswordScreen from './src/screens/PasswordScreen';
+import QRGeneratorScreen from './src/screens/QRGeneratorScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -69,6 +72,9 @@ const TOOL_SCREENS = [
   { name: 'WordCounter', title: 'Word Counter', Component: WordCounterScreen },
   { name: 'CaseConverter', title: 'Case Converter', Component: CaseConverterScreen },
   { name: 'Stopwatch', title: 'Stopwatch', Component: StopwatchScreen },
+  { name: 'Countdown', title: 'Countdown Timer', Component: CountdownScreen },
+  { name: 'Password', title: 'Password Generator', Component: PasswordScreen },
+  { name: 'QRGenerator', title: 'QR Generator', Component: QRGeneratorScreen },
 ];
 
 function Header({ title, theme }) {

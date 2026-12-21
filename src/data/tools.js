@@ -5,6 +5,7 @@ export const categories = [
   { name: 'Text Tools', icon: 'document-text-outline', color: '#E69B37' },
   { name: 'QR Tools', icon: 'qr-code-outline', color: '#E36D8D' },
   { name: 'Productivity', icon: 'checkbox-outline', color: '#25A6C7' },
+  { name: 'Digital Tools', icon: 'key-outline', color: '#7B61FF' },
 ];
 
 export const tools = [
@@ -16,4 +17,7 @@ export const tools = [
   { name: 'Word Counter', icon: 'document-text-outline', category: 'Text Tools', screen: 'WordCounter' },
   { name: 'Case Converter', icon: 'text-outline', category: 'Text Tools', screen: 'CaseConverter' },
   { name: 'Stopwatch', icon: 'stopwatch-outline', category: 'Date & Time', screen: 'Stopwatch' },
+  { name: 'Countdown Timer', icon: 'timer-outline', category: 'Date & Time', screen: 'Countdown' },
+  { name: 'Password Generator', icon: 'key-outline', category: 'Digital Tools', screen: 'Password' },
+  { name: 'QR Generator', icon: 'qr-code-outline', category: 'QR Tools', screen: 'QRGenerator' },
 ];
