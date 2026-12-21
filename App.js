@@ -17,18 +17,27 @@ import {
   DarkTheme,
 } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import { categories, tools } from './src/data/tools';
+import { ToolsProvider } from './src/services/ToolsContext';
+import ToolRow from './src/components/ToolRow';
+import CategoriesListScreen from './src/screens/CategoriesListScreen';
+import FavoritesListScreen from './src/screens/FavoritesListScreen';
+import HistoryListScreen from './src/screens/HistoryListScreen';
 import CalculatorScreen from './src/screens/CalculatorScreen';
 import PercentageScreen from './src/screens/PercentageScreen';
 import AgeScreen from './src/screens/AgeScreen';
 import DiscountScreen from './src/screens/DiscountScreen';
 import UnitConverterScreen from './src/screens/UnitConverterScreen';
-import CategoriesListScreen from './src/screens/CategoriesListScreen';
+import WordCounterScreen from './src/screens/WordCounterScreen';
+import CaseConverterScreen from './src/screens/CaseConverterScreen';
+import StopwatchScreen from './src/screens/StopwatchScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -51,21 +60,15 @@ const DARK = {
   border: '#29334A',
 };
 
-const categories = [
-  { name: 'Calculators', icon: 'calculator-outline', color: '#4777FF' },
-  { name: 'Converters', icon: 'swap-horizontal-outline', color: '#13A88A' },
-  { name: 'Date & Time', icon: 'calendar-outline', color: '#A16BF5' },
-  { name: 'Text Tools', icon: 'document-text-outline', color: '#E69B37' },
-  { name: 'QR Tools', icon: 'qr-code-outline', color: '#E36D8D' },
-  { name: 'Productivity', icon: 'checkbox-outline', color: '#25A6C7' },
-];
-
-const popularTools = [
-  { name: 'Basic Calculator', icon: 'calculator-outline', category: 'Calculators', screen: 'Calculator' },
-  { name: 'Percentage Calculator', icon: 'stats-chart-outline', category: 'Calculators', screen: 'Percentage' },
-  { name: 'Age Calculator', icon: 'person-outline', category: 'Calculators', screen: 'Age' },
-  { name: 'Discount Calculator', icon: 'pricetag-outline', category: 'Calculators', screen: 'Discount' },
-  { name: 'Unit Converter', icon: 'swap-horizontal-outline', category: 'Converters', screen: 'Units' },
+const TOOL_SCREENS = [
+  { name: 'Calculator', title: 'Basic Calculator', Component: CalculatorScreen },
+  { name: 'Percentage', title: 'Percentage Calculator', Component: PercentageScreen },
+  { name: 'Age', title: 'Age Calculator', Component: AgeScreen },
+  { name: 'Discount', title: 'Discount Calculator', Component: DiscountScreen },
+  { name: 'Units', title: 'Unit Converter', Component: UnitConverterScreen },
+  { name: 'WordCounter', title: 'Word Counter', Component: WordCounterScreen },
+  { name: 'CaseConverter', title: 'Case Converter', Component: CaseConverterScreen },
+  { name: 'Stopwatch', title: 'Stopwatch', Component: StopwatchScreen },
 ];
 
 function Header({ title, theme }) {
@@ -89,27 +92,19 @@ function Page({ theme, children }) {
       style={{ backgroundColor: theme.background }}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
     >
       {children}
     </ScrollView>
   );
 }
 
-function CenterPage({ theme, icon, title, hint }) {
-  return (
-    <View style={[styles.center, { backgroundColor: theme.background }]}>
-      <Ionicons name={icon} size={48} color={theme.primary} />
-      <Text style={[styles.heading, { color: theme.text, marginTop: 15 }]}>{title}</Text>
-      <Text style={[styles.sectionHint, { color: theme.secondary, marginTop: 8 }]}>{hint}</Text>
-    </View>
-  );
-}
-
 function HomeScreen({ theme, navigation }) {
   const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
 
-  const filteredTools = popularTools.filter((tool) =>
-    tool.name.toLowerCase().includes(search.toLowerCase())
+  const filteredTools = tools.filter((tool) =>
+    (tool.name + ' ' + tool.category).toLowerCase().includes(query)
   );
 
   return (
@@ -156,25 +151,14 @@ function HomeScreen({ theme, navigation }) {
       </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionTitle, { color: theme.text }]}>Popular tools</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>All tools</Text>
         <Text style={[styles.sectionHint, { color: theme.secondary }]}>
           {filteredTools.length} tools
         </Text>
       </View>
 
       {filteredTools.map((tool) => (
-        <TouchableOpacity
-          key={tool.name}
-          style={[styles.toolRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
-          onPress={() => navigation.navigate(tool.screen || 'Categories')}
-        >
-          <Ionicons name={tool.icon} size={23} color={theme.primary} />
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.toolName, { color: theme.text }]}>{tool.name}</Text>
-            <Text style={{ color: theme.secondary, fontSize: 12 }}>{tool.category}</Text>
-          </View>
-          <Ionicons name="chevron-forward" color={theme.secondary} size={18} />
-        </TouchableOpacity>
+        <ToolRow key={tool.name} tool={tool} theme={theme} navigation={navigation} />
       ))}
 
       {filteredTools.length === 0 && (
@@ -183,49 +167,6 @@ function HomeScreen({ theme, navigation }) {
         </Text>
       )}
     </Page>
-  );
-}
-
-function CategoriesScreen({ theme }) {
-  return (
-    <Page theme={theme}>
-      <Header title="Explore categories" theme={theme} />
-      {categories.map((category) => (
-        <View
-          key={category.name}
-          style={[styles.toolRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
-        >
-          <Ionicons name={category.icon} size={25} color={category.color} />
-          <Text style={[styles.toolName, { color: theme.text, flex: 1 }]}>{category.name}</Text>
-          <Ionicons name="chevron-forward" size={18} color={theme.secondary} />
-        </View>
-      ))}
-      <Text style={[styles.sectionHint, { color: theme.secondary, marginTop: 15 }]}>
-        Tools will be added category by category during development.
-      </Text>
-    </Page>
-  );
-}
-
-function FavoritesScreen({ theme }) {
-  return (
-    <CenterPage
-      theme={theme}
-      icon="heart-outline"
-      title="Your favorites"
-      hint="Your saved tools will appear here."
-    />
-  );
-}
-
-function HistoryScreen({ theme }) {
-  return (
-    <CenterPage
-      theme={theme}
-      icon="time-outline"
-      title="Recent activity"
-      hint="Your recently used tools will appear here."
-    />
   );
 }
 
@@ -258,6 +199,52 @@ function SettingsScreen({ theme, isDark, toggleTheme }) {
         </Text>
       </View>
     </Page>
+  );
+}
+
+const TAB_ICONS = {
+  Home: 'home-outline',
+  Categories: 'grid-outline',
+  Favorites: 'heart-outline',
+  History: 'time-outline',
+  Settings: 'settings-outline',
+};
+
+function Tabs({ theme, isDark, toggleTheme }) {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.secondary,
+        tabBarStyle: {
+          backgroundColor: theme.surface,
+          borderTopColor: theme.border,
+        },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarIcon: ({ color, size }) => (
+          <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />
+        ),
+      })}
+    >
+      <Tab.Screen name="Home">
+        {(props) => <HomeScreen {...props} theme={theme} />}
+      </Tab.Screen>
+      <Tab.Screen name="Categories">
+        {(props) => <CategoriesListScreen {...props} theme={theme} />}
+      </Tab.Screen>
+      <Tab.Screen name="Favorites">
+        {(props) => <FavoritesListScreen {...props} theme={theme} />}
+      </Tab.Screen>
+      <Tab.Screen name="History">
+        {(props) => <HistoryListScreen {...props} theme={theme} />}
+      </Tab.Screen>
+      <Tab.Screen name="Settings">
+        {(props) => (
+          <SettingsScreen {...props} theme={theme} isDark={isDark} toggleTheme={toggleTheme} />
+        )}
+      </Tab.Screen>
+    </Tab.Navigator>
   );
 }
 
@@ -306,117 +293,27 @@ function MainApp() {
     },
   };
 
-  const icons = {
-    Home: 'home-outline',
-    Categories: 'grid-outline',
-    Favorites: 'heart-outline',
-    History: 'time-outline',
-    Settings: 'settings-outline',
-  };
-
   return (
     <NavigationContainer theme={navTheme}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack.Navigator>
         <Stack.Screen name="Tabs" options={{ headerShown: false }}>
-          {() => (
-            <Tab.Navigator
-              screenOptions={({ route }) => ({
-                headerShown: false,
-                tabBarActiveTintColor: theme.primary,
-                tabBarInactiveTintColor: theme.secondary,
-                tabBarStyle: {
-                  backgroundColor: theme.surface,
-                  borderTopColor: theme.border,
-                },
-                tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-                tabBarIcon: ({ color, size }) => (
-                  <Ionicons name={icons[route.name]} size={size} color={color} />
-                ),
-              })}
-            >
-              <Tab.Screen name="Home">
-                {(props) => <HomeScreen {...props} theme={theme} />}
-              </Tab.Screen>
-              <Tab.Screen name="Categories">
-                {(props) => (
-                  <CategoriesListScreen
-                    {...props}
-                    theme={theme}
-                    categories={categories}
-                    tools={popularTools}
-                  />
-                )}
-              </Tab.Screen>
-              <Tab.Screen name="Favorites">
-                {(props) => <FavoritesScreen {...props} theme={theme} />}
-              </Tab.Screen>
-              <Tab.Screen name="History">
-                {(props) => <HistoryScreen {...props} theme={theme} />}
-              </Tab.Screen>
-              <Tab.Screen name="Settings">
-                {(props) => (
-                  <SettingsScreen {...props} theme={theme} isDark={isDark} toggleTheme={toggleTheme} />
-                )}
-              </Tab.Screen>
-            </Tab.Navigator>
-          )}
+          {() => <Tabs theme={theme} isDark={isDark} toggleTheme={toggleTheme} />}
         </Stack.Screen>
-        <Stack.Screen
-          name="Calculator"
-          options={{
-            title: 'Basic Calculator',
-            headerStyle: { backgroundColor: theme.surface },
-            headerTintColor: theme.text,
-            headerShadowVisible: false,
-          }}
-        >
-          {() => <CalculatorScreen theme={theme} />}
-        </Stack.Screen>
-        <Stack.Screen
-          name="Percentage"
-          options={{
-            title: 'Percentage Calculator',
-            headerStyle: { backgroundColor: theme.surface },
-            headerTintColor: theme.text,
-            headerShadowVisible: false,
-          }}
-        >
-          {() => <PercentageScreen theme={theme} />}
-        </Stack.Screen>
-        <Stack.Screen
-          name="Age"
-          options={{
-            title: 'Age Calculator',
-            headerStyle: { backgroundColor: theme.surface },
-            headerTintColor: theme.text,
-            headerShadowVisible: false,
-          }}
-        >
-          {() => <AgeScreen theme={theme} />}
-        </Stack.Screen>
-        <Stack.Screen
-          name="Discount"
-          options={{
-            title: 'Discount Calculator',
-            headerStyle: { backgroundColor: theme.surface },
-            headerTintColor: theme.text,
-            headerShadowVisible: false,
-          }}
-        >
-          {() => <DiscountScreen theme={theme} />}
-        </Stack.Screen>
-        <Stack.Screen
-          name="Units"
-          options={{
-            title: 'Unit Converter',
-            headerStyle: { backgroundColor: theme.surface },
-            headerTintColor: theme.text,
-            headerShadowVisible: false,
-          }}
-        >
-          {() => <UnitConverterScreen theme={theme} />}
-        </Stack.Screen>
+        {TOOL_SCREENS.map(({ name, title, Component }) => (
+          <Stack.Screen
+            key={name}
+            name={name}
+            options={{
+              title,
+              headerStyle: { backgroundColor: theme.surface },
+              headerTintColor: theme.text,
+              headerShadowVisible: false,
+            }}
+          >
+            {() => <Component theme={theme} />}
+          </Stack.Screen>
+        ))}
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -425,7 +322,9 @@ function MainApp() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <MainApp />
+      <ToolsProvider>
+        <MainApp />
+      </ToolsProvider>
     </SafeAreaProvider>
   );
 }
@@ -498,18 +397,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   categoryName: { fontSize: 13, fontWeight: '700' },
-  toolRow: {
-    minHeight: 68,
-    borderRadius: 15,
-    borderWidth: 1,
-    padding: 14,
-    marginBottom: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 13,
-  },
   toolName: { fontSize: 14, fontWeight: '700' },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 25 },
   settingsCard: { borderRadius: 16, padding: 17, borderWidth: 1, marginBottom: 14 },
   settingsRow: { flexDirection: 'row', alignItems: 'center' },
 });
