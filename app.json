@@ -13,7 +13,7 @@
       "backgroundColor": "#F5F7FB"
     },
     "android": {
-      "package": "com.yourbrand.smarttools",
+      "package": "com.mohsin.smarttools",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
