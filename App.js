@@ -24,6 +24,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import CalculatorScreen from './src/screens/CalculatorScreen';
+import PercentageScreen from './src/screens/PercentageScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -57,7 +58,7 @@ const categories = [
 
 const popularTools = [
   { name: 'Basic Calculator', icon: 'calculator-outline', category: 'Calculators', screen: 'Calculator' },
-  { name: 'Percentage Calculator', icon: 'stats-chart-outline', category: 'Calculators' },
+  { name: 'Percentage Calculator', icon: 'stats-chart-outline', category: 'Calculators', screen: 'Percentage' },
   { name: 'Age Calculator', icon: 'person-outline', category: 'Calculators' },
   { name: 'Unit Converter', icon: 'swap-horizontal-outline', category: 'Converters' },
 ];
@@ -359,6 +360,17 @@ function MainApp() {
           }}
         >
           {() => <CalculatorScreen theme={theme} />}
+        </Stack.Screen>
+        <Stack.Screen
+          name="Percentage"
+          options={{
+            title: 'Percentage Calculator',
+            headerStyle: { backgroundColor: theme.surface },
+            headerTintColor: theme.text,
+            headerShadowVisible: false,
+          }}
+        >
+          {() => <PercentageScreen theme={theme} />}
         </Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
