@@ -42,6 +42,10 @@ import CountdownScreen from './src/screens/CountdownScreen';
 import PasswordScreen from './src/screens/PasswordScreen';
 import QRGeneratorScreen from './src/screens/QRGeneratorScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
+import TipScreen from './src/screens/TipScreen';
+import LoanScreen from './src/screens/LoanScreen';
+import NotesScreen from './src/screens/NotesScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -76,6 +80,9 @@ const TOOL_SCREENS = [
   { name: 'Countdown', title: 'Countdown Timer', Component: CountdownScreen },
   { name: 'Password', title: 'Password Generator', Component: PasswordScreen },
   { name: 'QRGenerator', title: 'QR Generator', Component: QRGeneratorScreen },
+  { name: 'Tip', title: 'Tip Calculator', Component: TipScreen },
+  { name: 'Loan', title: 'Loan EMI Calculator', Component: LoanScreen },
+  { name: 'Notes', title: 'Notes & To-Do', Component: NotesScreen },
 ];
 
 function Header({ title, theme }) {
@@ -173,38 +180,6 @@ function HomeScreen({ theme, navigation }) {
           No matching tools found.
         </Text>
       )}
-    </Page>
-  );
-}
-
-function SettingsScreen({ theme, isDark, toggleTheme }) {
-  return (
-    <Page theme={theme}>
-      <Header title="Settings" theme={theme} />
-
-      <View style={[styles.settingsCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <View style={styles.settingsRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.toolName, { color: theme.text }]}>Dark Mode</Text>
-            <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 5 }}>
-              Switch between light and dark appearance.
-            </Text>
-          </View>
-          <Switch
-            value={isDark}
-            onValueChange={toggleTheme}
-            trackColor={{ false: '#C5CBD8', true: theme.primary }}
-          />
-        </View>
-      </View>
-
-      <View style={[styles.settingsCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.toolName, { color: theme.text }]}>SmartTools</Text>
-        <Text style={{ color: theme.secondary, marginTop: 7 }}>Version 1.0.0</Text>
-        <Text style={{ color: theme.secondary, marginTop: 7 }}>
-          Everyday Tools, One Simple App.
-        </Text>
-      </View>
     </Page>
   );
 }

@@ -20,4 +20,7 @@ export const tools = [
   { name: 'Countdown Timer', icon: 'timer-outline', category: 'Date & Time', screen: 'Countdown' },
   { name: 'Password Generator', icon: 'key-outline', category: 'Digital Tools', screen: 'Password' },
   { name: 'QR Generator', icon: 'qr-code-outline', category: 'QR Tools', screen: 'QRGenerator' },
+  { name: 'Tip Calculator', icon: 'cash-outline', category: 'Calculators', screen: 'Tip' },
+  { name: 'Loan EMI Calculator', icon: 'card-outline', category: 'Calculators', screen: 'Loan' },
+  { name: 'Notes & To-Do', icon: 'checkbox-outline', category: 'Productivity', screen: 'Notes' },
 ];
