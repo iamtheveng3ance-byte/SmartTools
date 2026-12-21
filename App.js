@@ -28,6 +28,7 @@ import PercentageScreen from './src/screens/PercentageScreen';
 import AgeScreen from './src/screens/AgeScreen';
 import DiscountScreen from './src/screens/DiscountScreen';
 import UnitConverterScreen from './src/screens/UnitConverterScreen';
+import CategoriesListScreen from './src/screens/CategoriesListScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -338,7 +339,14 @@ function MainApp() {
                 {(props) => <HomeScreen {...props} theme={theme} />}
               </Tab.Screen>
               <Tab.Screen name="Categories">
-                {(props) => <CategoriesScreen {...props} theme={theme} />}
+                {(props) => (
+                  <CategoriesListScreen
+                    {...props}
+                    theme={theme}
+                    categories={categories}
+                    tools={popularTools}
+                  />
+                )}
               </Tab.Screen>
               <Tab.Screen name="Favorites">
                 {(props) => <FavoritesScreen {...props} theme={theme} />}
