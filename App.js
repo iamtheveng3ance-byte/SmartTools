@@ -25,6 +25,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import CalculatorScreen from './src/screens/CalculatorScreen';
 import PercentageScreen from './src/screens/PercentageScreen';
+import AgeScreen from './src/screens/AgeScreen';
+import DiscountScreen from './src/screens/DiscountScreen';
+import UnitConverterScreen from './src/screens/UnitConverterScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -59,8 +62,9 @@ const categories = [
 const popularTools = [
   { name: 'Basic Calculator', icon: 'calculator-outline', category: 'Calculators', screen: 'Calculator' },
   { name: 'Percentage Calculator', icon: 'stats-chart-outline', category: 'Calculators', screen: 'Percentage' },
-  { name: 'Age Calculator', icon: 'person-outline', category: 'Calculators' },
-  { name: 'Unit Converter', icon: 'swap-horizontal-outline', category: 'Converters' },
+  { name: 'Age Calculator', icon: 'person-outline', category: 'Calculators', screen: 'Age' },
+  { name: 'Discount Calculator', icon: 'pricetag-outline', category: 'Calculators', screen: 'Discount' },
+  { name: 'Unit Converter', icon: 'swap-horizontal-outline', category: 'Converters', screen: 'Units' },
 ];
 
 function Header({ title, theme }) {
@@ -371,6 +375,39 @@ function MainApp() {
           }}
         >
           {() => <PercentageScreen theme={theme} />}
+        </Stack.Screen>
+        <Stack.Screen
+          name="Age"
+          options={{
+            title: 'Age Calculator',
+            headerStyle: { backgroundColor: theme.surface },
+            headerTintColor: theme.text,
+            headerShadowVisible: false,
+          }}
+        >
+          {() => <AgeScreen theme={theme} />}
+        </Stack.Screen>
+        <Stack.Screen
+          name="Discount"
+          options={{
+            title: 'Discount Calculator',
+            headerStyle: { backgroundColor: theme.surface },
+            headerTintColor: theme.text,
+            headerShadowVisible: false,
+          }}
+        >
+          {() => <DiscountScreen theme={theme} />}
+        </Stack.Screen>
+        <Stack.Screen
+          name="Units"
+          options={{
+            title: 'Unit Converter',
+            headerStyle: { backgroundColor: theme.surface },
+            headerTintColor: theme.text,
+            headerShadowVisible: false,
+          }}
+        >
+          {() => <UnitConverterScreen theme={theme} />}
         </Stack.Screen>
       </Stack.Navigator>
     </NavigationContainer>
