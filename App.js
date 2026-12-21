@@ -41,6 +41,7 @@ import StopwatchScreen from './src/screens/StopwatchScreen';
 import CountdownScreen from './src/screens/CountdownScreen';
 import PasswordScreen from './src/screens/PasswordScreen';
 import QRGeneratorScreen from './src/screens/QRGeneratorScreen';
+import OnboardingScreen from './src/screens/OnboardingScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -257,12 +258,15 @@ function Tabs({ theme, isDark, toggleTheme }) {
 function MainApp() {
   const [isDark, setIsDark] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [onboarded, setOnboarded] = useState(true);
 
   useEffect(() => {
     async function loadTheme() {
       try {
         const savedTheme = await AsyncStorage.getItem('smarttools-theme');
         setIsDark(savedTheme === 'dark');
+        const seen = await AsyncStorage.getItem('smarttools-onboarded');
+        setOnboarded(seen === 'yes');
       } catch (error) {
         console.log('Theme loading error:', error);
       } finally {
@@ -284,6 +288,25 @@ function MainApp() {
   if (!loaded) return null;
 
   const theme = isDark ? DARK : LIGHT;
+
+  const finishOnboarding = async () => {
+    setOnboarded(true);
+    try {
+      await AsyncStorage.setItem('smarttools-onboarded', 'yes');
+    } catch (error) {
+      console.log('Onboarding save error:', error);
+    }
+  };
+
+  if (!onboarded) {
+    return (
+      <>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <OnboardingScreen theme={theme} onFinish={finishOnboarding} />
+      </>
+    );
+  }
+
   const base = isDark ? DarkTheme : DefaultTheme;
 
   const navTheme = {
