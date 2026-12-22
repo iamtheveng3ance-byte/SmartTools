@@ -24,5 +24,6 @@ export const tools = [
   { name: 'Loan EMI Calculator', icon: 'card-outline', category: 'Calculators', screen: 'Loan' },
   { name: 'Notes & To-Do', icon: 'checkbox-outline', category: 'Productivity', screen: 'Notes' },
   { name: 'Digital Notebook', icon: 'book-outline', category: 'Productivity', screen: 'Notebooks' },
+  { name: 'Collage Maker', icon: 'grid-outline', category: 'Productivity', screen: 'Collage' },
   { name: 'Image to PDF', icon: 'document-outline', category: 'Productivity', screen: 'ImageToPdf' },
 ];

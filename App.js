@@ -48,6 +48,7 @@ import TipScreen from './src/screens/TipScreen';
 import LoanScreen from './src/screens/LoanScreen';
 import NotesScreen from './src/screens/NotesScreen';
 import NotebooksScreen from './src/screens/NotebooksScreen';
+import CollageScreen from './src/screens/CollageScreen';
 import NotebookNotesScreen from './src/screens/NotebookNotesScreen';
 import NoteEditorScreen from './src/screens/NoteEditorScreen';
 import ImageToPdfScreen from './src/screens/ImageToPdfScreen';
@@ -89,6 +90,7 @@ const TOOL_SCREENS = [
   { name: 'Loan', title: 'Loan EMI Calculator', Component: LoanScreen },
   { name: 'Notes', title: 'Notes & To-Do', Component: NotesScreen },
   { name: 'Notebooks', title: 'Digital Notebook', Component: NotebooksScreen },
+  { name: 'Collage', title: 'Collage Maker', Component: CollageScreen },
   { name: 'NotebookNotes', title: 'Notebook', Component: NotebookNotesScreen },
   { name: 'NoteEditor', title: 'Note', Component: NoteEditorScreen },
   { name: 'ImageToPdf', title: 'Image to PDF', Component: ImageToPdfScreen },
