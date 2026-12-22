@@ -6,6 +6,7 @@ export const categories = [
   { name: 'QR Tools', icon: 'qr-code-outline', color: '#E36D8D' },
   { name: 'Productivity', icon: 'checkbox-outline', color: '#25A6C7' },
   { name: 'Digital Tools', icon: 'key-outline', color: '#7B61FF' },
+  { name: 'Smart Studio', icon: 'camera-outline', color: '#E5484D' },
 ];
 
 export const tools = [
@@ -20,10 +21,12 @@ export const tools = [
   { name: 'Countdown Timer', icon: 'timer-outline', category: 'Date & Time', screen: 'Countdown' },
   { name: 'Password Generator', icon: 'key-outline', category: 'Digital Tools', screen: 'Password' },
   { name: 'QR Generator', icon: 'qr-code-outline', category: 'QR Tools', screen: 'QRGenerator' },
+  { name: 'QR & Barcode Scanner', icon: 'scan-outline', category: 'QR Tools', screen: 'Scanner' },
   { name: 'Tip Calculator', icon: 'cash-outline', category: 'Calculators', screen: 'Tip' },
   { name: 'Loan EMI Calculator', icon: 'card-outline', category: 'Calculators', screen: 'Loan' },
   { name: 'Notes & To-Do', icon: 'checkbox-outline', category: 'Productivity', screen: 'Notes' },
-  { name: 'Digital Notebook', icon: 'book-outline', category: 'Productivity', screen: 'Notebooks' },
-  { name: 'Collage Maker', icon: 'grid-outline', category: 'Productivity', screen: 'Collage' },
-  { name: 'Image to PDF', icon: 'document-outline', category: 'Productivity', screen: 'ImageToPdf' },
+  { name: 'Digital Notebook', icon: 'book-outline', category: 'Smart Studio', screen: 'Notebooks' },
+  { name: 'Collage Maker', icon: 'grid-outline', category: 'Smart Studio', screen: 'Collage' },
+  { name: 'Smart Studio', icon: 'sparkles-outline', category: 'Smart Studio', screen: 'Studio' },
+  { name: 'Image to PDF', icon: 'document-outline', category: 'Smart Studio', screen: 'ImageToPdf' },
 ];
