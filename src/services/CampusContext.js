@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KEY = 'smarttools-campus-v1';
-const EMPTY = { subjects: [], students: [], attendance: [], syllabus: [] };
+const EMPTY = { subjects: [], students: [], attendance: [], syllabus: [], assignments: [], submissions: [] };
 
 const CampusContext = createContext(null);
 
@@ -23,10 +23,37 @@ function parseData(raw) {
       students: Array.isArray(data.students) ? data.students : [],
       attendance: Array.isArray(data.attendance) ? data.attendance : [],
       syllabus: Array.isArray(data.syllabus) ? data.syllabus : [],
+      assignments: Array.isArray(data.assignments) ? data.assignments : [],
+      submissions: Array.isArray(data.submissions) ? data.submissions : [],
     };
   } catch (error) {
     return EMPTY;
   }
+}
+
+const pad2 = (n) => String(n).padStart(2, '0');
+const parseKey = (key) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+export const shiftDate = (key, days) => {
+  const d = parseKey(key);
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+};
+export const prettyDate = (key) => {
+  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const d = parseKey(key);
+  return `${names[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+};
+
+// graded > late > submitted > pending
+export function submissionStatus(assignment, submission) {
+  if (!submission) return 'pending';
+  if (submission.marks !== null && submission.marks !== undefined) return 'graded';
+  if (submission.receivedOn) return submission.receivedOn > assignment.deadline ? 'late' : 'submitted';
+  return 'pending';
 }
 
 export function CampusProvider({ children }) {
@@ -58,7 +85,7 @@ export function CampusProvider({ children }) {
     return () => clearTimeout(timer);
   }, [data, loaded]);
 
-  const { subjects, students, attendance, syllabus } = data;
+  const { subjects, students, attendance, syllabus, assignments, submissions } = data;
 
   // ---------- Subjects ----------
   const createSubject = (fields) => {
@@ -102,6 +129,11 @@ export function CampusProvider({ children }) {
       })),
       attendance: prev.attendance.filter((a) => a.subjectId !== id),
       syllabus: prev.syllabus.filter((t) => t.subjectId !== id),
+      assignments: prev.assignments.filter((a) => a.subjectId !== id),
+      submissions: prev.submissions.filter((sub) => {
+        const owner = prev.assignments.find((a) => a.id === sub.assignmentId);
+        return !owner || owner.subjectId !== id;
+      }),
     }));
 
   // ---------- Students ----------
@@ -228,6 +260,60 @@ export function CampusProvider({ children }) {
   const deleteTopic = (id) =>
     setData((prev) => ({ ...prev, syllabus: prev.syllabus.filter((t) => t.id !== id) }));
 
+  // ---------- Assignments ----------
+  const assignmentsOf = (subjectId) =>
+    assignments
+      .filter((a) => a.subjectId === subjectId)
+      .sort((a, b) => (a.deadline < b.deadline ? 1 : -1));
+
+  const createAssignment = (subjectId, fields) => {
+    const title = String(fields.title || '').trim();
+    const totalMarks = parseFloat(fields.totalMarks);
+    if (!title) return { ok: false, error: 'Please enter the assignment title.' };
+    if (!(totalMarks > 0)) return { ok: false, error: 'Total marks must be more than 0.' };
+    const assignment = {
+      id: makeId(),
+      subjectId,
+      title,
+      instructions: String(fields.instructions || '').trim(),
+      totalMarks,
+      deadline: fields.deadline,
+      createdAt: Date.now(),
+    };
+    setData((prev) => ({ ...prev, assignments: [assignment, ...prev.assignments] }));
+    return { ok: true };
+  };
+
+  const updateAssignment = (id, patch) =>
+    setData((prev) => ({
+      ...prev,
+      assignments: prev.assignments.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+    }));
+
+  const deleteAssignment = (id) =>
+    setData((prev) => ({
+      ...prev,
+      assignments: prev.assignments.filter((a) => a.id !== id),
+      submissions: prev.submissions.filter((sub) => sub.assignmentId !== id),
+    }));
+
+  const submissionFor = (assignmentId, studentId) =>
+    submissions.find((sub) => sub.assignmentId === assignmentId && sub.studentId === studentId) || null;
+
+  // patch: { receivedOn: 'YYYY-MM-DD' | null, marks: number | null, feedback: string }
+  const saveSubmission = (assignmentId, studentId, patch) =>
+    setData((prev) => {
+      const rest = prev.submissions.filter(
+        (sub) => !(sub.assignmentId === assignmentId && sub.studentId === studentId)
+      );
+      const empty = !patch.receivedOn && (patch.marks === null || patch.marks === undefined) && !patch.feedback;
+      if (empty) return { ...prev, submissions: rest };
+      return {
+        ...prev,
+        submissions: [...rest, { id: makeId(), assignmentId, studentId, updatedAt: Date.now(), ...patch }],
+      };
+    });
+
   // ---------- Attendance ----------
   // records: { [studentId]: 'P' | 'A' | 'L' }. One register per subject per date.
   const getAttendance = (subjectId, date) =>
@@ -279,6 +365,8 @@ export function CampusProvider({ children }) {
         students,
         attendance,
         syllabus,
+        assignments,
+        submissions,
         createSubject,
         updateSubject,
         deleteSubject,
@@ -287,6 +375,12 @@ export function CampusProvider({ children }) {
         importStudents,
         updateStudent,
         removeStudent,
+        assignmentsOf,
+        createAssignment,
+        updateAssignment,
+        deleteAssignment,
+        submissionFor,
+        saveSubmission,
         topicsOf,
         addTopic,
         updateTopic,

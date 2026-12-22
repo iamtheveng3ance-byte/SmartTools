@@ -56,6 +56,8 @@ import SubjectDetailScreen from './src/screens/SubjectDetailScreen';
 import AttendanceScreen from './src/screens/AttendanceScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
 import SyllabusScreen from './src/screens/SyllabusScreen';
+import AssignmentsScreen from './src/screens/AssignmentsScreen';
+import AssignmentDetailScreen from './src/screens/AssignmentDetailScreen';
 import ScannerScreen from './src/screens/ScannerScreen';
 import NotebookNotesScreen from './src/screens/NotebookNotesScreen';
 import NoteEditorScreen from './src/screens/NoteEditorScreen';
@@ -105,6 +107,8 @@ const TOOL_SCREENS = [
   { name: 'Attendance', title: 'Attendance', Component: AttendanceScreen },
   { name: 'Reports', title: 'Attendance Reports', Component: ReportsScreen },
   { name: 'Syllabus', title: 'Syllabus', Component: SyllabusScreen },
+  { name: 'Assignments', title: 'Assignments', Component: AssignmentsScreen },
+  { name: 'AssignmentDetail', title: 'Assignment', Component: AssignmentDetailScreen },
   { name: 'Scanner', title: 'QR & Barcode Scanner', Component: ScannerScreen },
   { name: 'NotebookNotes', title: 'Notebook', Component: NotebookNotesScreen },
   { name: 'NoteEditor', title: 'Note', Component: NoteEditorScreen },
