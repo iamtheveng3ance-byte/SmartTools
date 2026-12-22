@@ -27,6 +27,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { categories, tools } from './src/data/tools';
 import { ToolsProvider } from './src/services/ToolsContext';
 import { NotebookProvider } from './src/services/NotebookContext';
+import { CampusProvider } from './src/services/CampusContext';
 import ToolRow from './src/components/ToolRow';
 import CategoriesListScreen from './src/screens/CategoriesListScreen';
 import FavoritesListScreen from './src/screens/FavoritesListScreen';
@@ -50,6 +51,9 @@ import NotesScreen from './src/screens/NotesScreen';
 import NotebooksScreen from './src/screens/NotebooksScreen';
 import CollageScreen from './src/screens/CollageScreen';
 import StudioScreen from './src/screens/StudioScreen';
+import CampusScreen from './src/screens/CampusScreen';
+import SubjectDetailScreen from './src/screens/SubjectDetailScreen';
+import AttendanceScreen from './src/screens/AttendanceScreen';
 import ScannerScreen from './src/screens/ScannerScreen';
 import NotebookNotesScreen from './src/screens/NotebookNotesScreen';
 import NoteEditorScreen from './src/screens/NoteEditorScreen';
@@ -94,6 +98,9 @@ const TOOL_SCREENS = [
   { name: 'Notebooks', title: 'Digital Notebook', Component: NotebooksScreen },
   { name: 'Collage', title: 'Collage Maker', Component: CollageScreen },
   { name: 'Studio', title: 'Smart Studio', Component: StudioScreen },
+  { name: 'Campus', title: 'Smart Campus', Component: CampusScreen },
+  { name: 'SubjectDetail', title: 'Subject', Component: SubjectDetailScreen },
+  { name: 'Attendance', title: 'Attendance', Component: AttendanceScreen },
   { name: 'Scanner', title: 'QR & Barcode Scanner', Component: ScannerScreen },
   { name: 'NotebookNotes', title: 'Notebook', Component: NotebookNotesScreen },
   { name: 'NoteEditor', title: 'Note', Component: NoteEditorScreen },
@@ -343,7 +350,9 @@ export default function App() {
     <SafeAreaProvider>
       <ToolsProvider>
         <NotebookProvider>
-          <MainApp />
+          <CampusProvider>
+            <MainApp />
+          </CampusProvider>
         </NotebookProvider>
       </ToolsProvider>
     </SafeAreaProvider>

@@ -7,6 +7,7 @@ export const categories = [
   { name: 'Productivity', icon: 'checkbox-outline', color: '#25A6C7' },
   { name: 'Digital Tools', icon: 'key-outline', color: '#7B61FF' },
   { name: 'Smart Studio', icon: 'camera-outline', color: '#E5484D' },
+  { name: 'Smart Campus', icon: 'school-outline', color: '#4777FF' },
 ];
 
 export const tools = [
@@ -28,5 +29,6 @@ export const tools = [
   { name: 'Digital Notebook', icon: 'book-outline', category: 'Smart Studio', screen: 'Notebooks' },
   { name: 'Collage Maker', icon: 'grid-outline', category: 'Smart Studio', screen: 'Collage' },
   { name: 'Smart Studio', icon: 'sparkles-outline', category: 'Smart Studio', screen: 'Studio' },
+  { name: 'Smart Campus', icon: 'school-outline', category: 'Smart Campus', screen: 'Campus' },
   { name: 'Image to PDF', icon: 'document-outline', category: 'Smart Studio', screen: 'ImageToPdf' },
 ];
