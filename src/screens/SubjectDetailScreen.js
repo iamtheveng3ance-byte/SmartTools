@@ -220,6 +220,12 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
     else Alert.alert('Coming next', 'Assignments will be added in the next step.');
   };
 
+  const openQuizzes = () => {
+    const names = navigation.getState().routeNames;
+    if (names.includes('Quizzes')) navigation.navigate('Quizzes', { subjectId });
+    else Alert.alert('Coming next', 'Quizzes will be added in the next step.');
+  };
+
   const inputStyle = [
     styles.input,
     { backgroundColor: theme.background, borderColor: theme.border, color: theme.text },
@@ -270,6 +276,10 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
           {button('stats-chart-outline', 'Reports', openReports)}
           {button('list-outline', 'Syllabus', openSyllabus)}
           {button('create-outline', 'Assignments', openAssignments)}
+        </View>
+
+        <View style={styles.actions}>
+          {button('help-circle-outline', 'Quizzes', openQuizzes)}
         </View>
 
         <View style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>

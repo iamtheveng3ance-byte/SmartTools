@@ -6,7 +6,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Switch,
   TextInput,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -28,6 +27,7 @@ import { categories, tools } from './src/data/tools';
 import { ToolsProvider } from './src/services/ToolsContext';
 import { NotebookProvider } from './src/services/NotebookContext';
 import { CampusProvider } from './src/services/CampusContext';
+import { QuizProvider } from './src/services/QuizContext';
 import ToolRow from './src/components/ToolRow';
 import CategoriesListScreen from './src/screens/CategoriesListScreen';
 import FavoritesListScreen from './src/screens/FavoritesListScreen';
@@ -58,6 +58,10 @@ import ReportsScreen from './src/screens/ReportsScreen';
 import SyllabusScreen from './src/screens/SyllabusScreen';
 import AssignmentsScreen from './src/screens/AssignmentsScreen';
 import AssignmentDetailScreen from './src/screens/AssignmentDetailScreen';
+import QuizzesScreen from './src/screens/QuizzesScreen';
+import QuizEditorScreen from './src/screens/QuizEditorScreen';
+import QuizResultsScreen from './src/screens/QuizResultsScreen';
+import QuizAttemptScreen from './src/screens/QuizAttemptScreen';
 import ScannerScreen from './src/screens/ScannerScreen';
 import NotebookNotesScreen from './src/screens/NotebookNotesScreen';
 import NoteEditorScreen from './src/screens/NoteEditorScreen';
@@ -109,6 +113,10 @@ const TOOL_SCREENS = [
   { name: 'Syllabus', title: 'Syllabus', Component: SyllabusScreen },
   { name: 'Assignments', title: 'Assignments', Component: AssignmentsScreen },
   { name: 'AssignmentDetail', title: 'Assignment', Component: AssignmentDetailScreen },
+  { name: 'Quizzes', title: 'Quizzes', Component: QuizzesScreen },
+  { name: 'QuizEditor', title: 'Quiz', Component: QuizEditorScreen },
+  { name: 'QuizResults', title: 'Quiz Results', Component: QuizResultsScreen },
+  { name: 'QuizAttempt', title: 'Attempt', Component: QuizAttemptScreen },
   { name: 'Scanner', title: 'QR & Barcode Scanner', Component: ScannerScreen },
   { name: 'NotebookNotes', title: 'Notebook', Component: NotebookNotesScreen },
   { name: 'NoteEditor', title: 'Note', Component: NoteEditorScreen },
@@ -359,7 +367,9 @@ export default function App() {
       <ToolsProvider>
         <NotebookProvider>
           <CampusProvider>
-            <MainApp />
+            <QuizProvider>
+              <MainApp />
+            </QuizProvider>
           </CampusProvider>
         </NotebookProvider>
       </ToolsProvider>
