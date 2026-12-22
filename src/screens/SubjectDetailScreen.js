@@ -208,6 +208,12 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
     else Alert.alert('Coming next', 'Reports will be added in the next step.');
   };
 
+  const openSyllabus = () => {
+    const names = navigation.getState().routeNames;
+    if (names.includes('Syllabus')) navigation.navigate('Syllabus', { subjectId });
+    else Alert.alert('Coming next', 'Syllabus will be added in the next step.');
+  };
+
   const inputStyle = [
     styles.input,
     { backgroundColor: theme.background, borderColor: theme.border, color: theme.text },
@@ -254,7 +260,10 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
           {button('cloud-upload-outline', 'Import CSV', importCsv)}
         </View>
 
-        <View style={styles.actions}>{button('stats-chart-outline', 'Attendance reports', openReports)}</View>
+        <View style={styles.actions}>
+          {button('stats-chart-outline', 'Reports', openReports)}
+          {button('list-outline', 'Syllabus', openSyllabus)}
+        </View>
 
         <View style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Ionicons name="search-outline" size={19} color={theme.secondary} />

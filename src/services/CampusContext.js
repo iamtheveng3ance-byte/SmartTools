@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KEY = 'smarttools-campus-v1';
-const EMPTY = { subjects: [], students: [], attendance: [] };
+const EMPTY = { subjects: [], students: [], attendance: [], syllabus: [] };
 
 const CampusContext = createContext(null);
 
@@ -22,6 +22,7 @@ function parseData(raw) {
       subjects: Array.isArray(data.subjects) ? data.subjects : [],
       students: Array.isArray(data.students) ? data.students : [],
       attendance: Array.isArray(data.attendance) ? data.attendance : [],
+      syllabus: Array.isArray(data.syllabus) ? data.syllabus : [],
     };
   } catch (error) {
     return EMPTY;
@@ -57,7 +58,7 @@ export function CampusProvider({ children }) {
     return () => clearTimeout(timer);
   }, [data, loaded]);
 
-  const { subjects, students, attendance } = data;
+  const { subjects, students, attendance, syllabus } = data;
 
   // ---------- Subjects ----------
   const createSubject = (fields) => {
@@ -100,6 +101,7 @@ export function CampusProvider({ children }) {
         subjectIds: st.subjectIds.filter((sid) => sid !== id),
       })),
       attendance: prev.attendance.filter((a) => a.subjectId !== id),
+      syllabus: prev.syllabus.filter((t) => t.subjectId !== id),
     }));
 
   // ---------- Students ----------
@@ -191,6 +193,41 @@ export function CampusProvider({ children }) {
         .filter((st) => st.subjectIds.length > 0),
     }));
 
+  // ---------- Syllabus ----------
+  const topicsOf = (subjectId) =>
+    syllabus
+      .filter((t) => t.subjectId === subjectId)
+      .sort(
+        (a, b) =>
+          String(a.week).localeCompare(String(b.week), undefined, { numeric: true }) ||
+          a.createdAt - b.createdAt
+      );
+
+  const addTopic = (subjectId, fields) => {
+    const title = String(fields.title || '').trim();
+    if (!title) return { ok: false, error: 'Please enter the topic title.' };
+    const topic = {
+      id: makeId(),
+      subjectId,
+      week: String(fields.week || '').trim(),
+      title,
+      details: String(fields.details || '').trim(),
+      done: false,
+      createdAt: Date.now(),
+    };
+    setData((prev) => ({ ...prev, syllabus: [...prev.syllabus, topic] }));
+    return { ok: true };
+  };
+
+  const updateTopic = (id, patch) =>
+    setData((prev) => ({
+      ...prev,
+      syllabus: prev.syllabus.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+    }));
+
+  const deleteTopic = (id) =>
+    setData((prev) => ({ ...prev, syllabus: prev.syllabus.filter((t) => t.id !== id) }));
+
   // ---------- Attendance ----------
   // records: { [studentId]: 'P' | 'A' | 'L' }. One register per subject per date.
   const getAttendance = (subjectId, date) =>
@@ -241,6 +278,7 @@ export function CampusProvider({ children }) {
         subjects,
         students,
         attendance,
+        syllabus,
         createSubject,
         updateSubject,
         deleteSubject,
@@ -249,6 +287,10 @@ export function CampusProvider({ children }) {
         importStudents,
         updateStudent,
         removeStudent,
+        topicsOf,
+        addTopic,
+        updateTopic,
+        deleteTopic,
         getAttendance,
         saveAttendance,
         studentStats,
