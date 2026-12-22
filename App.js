@@ -26,6 +26,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { categories, tools } from './src/data/tools';
 import { ToolsProvider } from './src/services/ToolsContext';
+import { NotebookProvider } from './src/services/NotebookContext';
 import ToolRow from './src/components/ToolRow';
 import CategoriesListScreen from './src/screens/CategoriesListScreen';
 import FavoritesListScreen from './src/screens/FavoritesListScreen';
@@ -46,6 +47,10 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import TipScreen from './src/screens/TipScreen';
 import LoanScreen from './src/screens/LoanScreen';
 import NotesScreen from './src/screens/NotesScreen';
+import NotebooksScreen from './src/screens/NotebooksScreen';
+import NotebookNotesScreen from './src/screens/NotebookNotesScreen';
+import NoteEditorScreen from './src/screens/NoteEditorScreen';
+import ImageToPdfScreen from './src/screens/ImageToPdfScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -83,6 +88,10 @@ const TOOL_SCREENS = [
   { name: 'Tip', title: 'Tip Calculator', Component: TipScreen },
   { name: 'Loan', title: 'Loan EMI Calculator', Component: LoanScreen },
   { name: 'Notes', title: 'Notes & To-Do', Component: NotesScreen },
+  { name: 'Notebooks', title: 'Digital Notebook', Component: NotebooksScreen },
+  { name: 'NotebookNotes', title: 'Notebook', Component: NotebookNotesScreen },
+  { name: 'NoteEditor', title: 'Note', Component: NoteEditorScreen },
+  { name: 'ImageToPdf', title: 'Image to PDF', Component: ImageToPdfScreen },
 ];
 
 function Header({ title, theme }) {
@@ -315,7 +324,7 @@ function MainApp() {
               headerShadowVisible: false,
             }}
           >
-            {() => <Component theme={theme} />}
+            {(props) => <Component {...props} theme={theme} />}
           </Stack.Screen>
         ))}
       </Stack.Navigator>
@@ -327,7 +336,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ToolsProvider>
-        <MainApp />
+        <NotebookProvider>
+          <MainApp />
+        </NotebookProvider>
       </ToolsProvider>
     </SafeAreaProvider>
   );
