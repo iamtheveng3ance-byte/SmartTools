@@ -202,6 +202,12 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
     else Alert.alert('Coming next', 'The attendance register will be added in the next step.');
   };
 
+  const openReports = () => {
+    const names = navigation.getState().routeNames;
+    if (names.includes('Reports')) navigation.navigate('Reports', { subjectId });
+    else Alert.alert('Coming next', 'Reports will be added in the next step.');
+  };
+
   const inputStyle = [
     styles.input,
     { backgroundColor: theme.background, borderColor: theme.border, color: theme.text },
@@ -247,6 +253,8 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
           {button('person-add-outline', 'Add student', openNew)}
           {button('cloud-upload-outline', 'Import CSV', importCsv)}
         </View>
+
+        <View style={styles.actions}>{button('stats-chart-outline', 'Attendance reports', openReports)}</View>
 
         <View style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Ionicons name="search-outline" size={19} color={theme.secondary} />
