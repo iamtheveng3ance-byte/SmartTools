@@ -48,6 +48,12 @@
           "cameraPermission": "SmartTools uses the camera to take photos for PDFs and notes.",
           "microphonePermission": false
         }
+      ],
+      [
+        "react-native-document-scanner-plugin",
+        {
+          "cameraPermission": "SmartTools uses the camera to scan documents."
+        }
       ]
     ]
   }

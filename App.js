@@ -66,6 +66,7 @@ import ScannerScreen from './src/screens/ScannerScreen';
 import NotebookNotesScreen from './src/screens/NotebookNotesScreen';
 import NoteEditorScreen from './src/screens/NoteEditorScreen';
 import ImageToPdfScreen from './src/screens/ImageToPdfScreen';
+import DocumentScannerScreen from './src/screens/DocumentScannerScreen';
 import AccountScreen from './src/screens/AccountScreen';
 import ClassesScreen from './src/screens/ClassesScreen';
 import ClassScreen from './src/screens/ClassScreen';
@@ -135,6 +136,7 @@ const TOOL_SCREENS = [
   { name: 'NotebookNotes', title: 'Notebook', Component: NotebookNotesScreen },
   { name: 'NoteEditor', title: 'Note', Component: NoteEditorScreen },
   { name: 'ImageToPdf', title: 'Image to PDF', Component: ImageToPdfScreen },
+  { name: 'DocScanner', title: 'Document Scanner', Component: DocumentScannerScreen },
 ];
 
 function Header({ title, theme }) {

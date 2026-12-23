@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 const CARDS = [
   { title: 'Measurement Camera', subtitle: 'Estimate height with calibration', icon: 'resize-outline', color: '#E5484D', screen: null },
-  { title: 'Document Scanner', subtitle: 'Scan notes and documents', icon: 'scan-outline', color: '#4777FF', screen: null },
+  { title: 'Document Scanner', subtitle: 'Scan notes and documents', icon: 'scan-outline', color: '#4777FF', screen: 'DocScanner' },
   { title: 'Image to PDF', subtitle: 'Convert images into PDFs', icon: 'document-outline', color: '#E69B37', screen: 'ImageToPdf' },
   { title: 'PDF Manager', subtitle: 'Merge, split and compress', icon: 'documents-outline', color: '#A16BF5', screen: null },
   { title: 'Collage Maker', subtitle: 'Create beautiful collages', icon: 'grid-outline', color: '#13A88A', screen: 'Collage' },
