@@ -2,16 +2,11 @@
   "expo": {
     "name": "SmartTools",
     "slug": "smarttools",
+    "scheme": "smarttools",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F5F7FB"
-    },
     "android": {
       "package": "com.mohsin.smarttools",
       "versionCode": 1,
@@ -30,7 +25,30 @@
     },
     "plugins": [
       "expo-sharing",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#F5F7FB"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "SmartTools uses the camera to scan QR codes, barcodes and documents.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SmartTools needs access to your photos to create PDFs and collages.",
+          "cameraPermission": "SmartTools uses the camera to take photos for PDFs and notes.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }
