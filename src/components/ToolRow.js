@@ -1,10 +1,12 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { I18nManager, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTools } from '../services/ToolsContext';
+import { useLanguage } from '../services/LanguageContext';
 
 export default function ToolRow({ tool, theme, navigation }) {
   const { favorites, toggleFavorite, addRecent } = useTools();
+  const { tx } = useLanguage();
   const isFavorite = favorites.includes(tool.name);
 
   const open = () => {
@@ -21,8 +23,10 @@ export default function ToolRow({ tool, theme, navigation }) {
     >
       <Ionicons name={tool.icon} size={23} color={theme.primary} />
       <View style={{ flex: 1 }}>
-        <Text style={[styles.name, { color: theme.text }]}>{tool.name}</Text>
-        <Text style={{ color: theme.secondary, fontSize: 12 }}>{tool.category}</Text>
+        <Text style={[styles.name, { color: theme.text }]}>{tx('tool.' + tool.name, tool.name)}</Text>
+        <Text style={{ color: theme.secondary, fontSize: 12 }}>
+          {tx('cat.' + tool.category, tool.category)}
+        </Text>
       </View>
       <TouchableOpacity
         onPress={() => toggleFavorite(tool.name)}
@@ -34,7 +38,11 @@ export default function ToolRow({ tool, theme, navigation }) {
           color={isFavorite ? '#E5484D' : theme.secondary}
         />
       </TouchableOpacity>
-      <Ionicons name="chevron-forward" size={18} color={theme.secondary} />
+      <Ionicons
+        name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'}
+        size={18}
+        color={theme.secondary}
+      />
     </TouchableOpacity>
   );
 }

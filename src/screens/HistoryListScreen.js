@@ -4,12 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import ToolRow from '../components/ToolRow';
 import { useTools } from '../services/ToolsContext';
+import { useLanguage } from '../services/LanguageContext';
 import { tools } from '../data/tools';
 
 export default function HistoryListScreen({ theme, navigation }) {
   const insets = useSafeAreaInsets();
   const { recents, clearRecents } = useTools();
-  const list = recents.map((name) => tools.find((t) => t.name === name)).filter(Boolean);
+  const { t } = useLanguage();
+  const list = recents.map((name) => tools.find((item) => item.name === name)).filter(Boolean);
 
   return (
     <ScrollView
@@ -20,14 +22,14 @@ export default function HistoryListScreen({ theme, navigation }) {
       <View style={styles.headerRow}>
         <View>
           <Text style={[styles.brand, { color: theme.primary }]}>SMARTTOOLS</Text>
-          <Text style={[styles.heading, { color: theme.text }]}>Recent activity</Text>
+          <Text style={[styles.heading, { color: theme.text }]}>{t('history.heading')}</Text>
         </View>
         {list.length > 0 && (
           <TouchableOpacity
             onPress={clearRecents}
             style={[styles.clear, { borderColor: theme.border, backgroundColor: theme.surface }]}
           >
-            <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>Clear</Text>
+            <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>{t('settings.clear')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -35,10 +37,8 @@ export default function HistoryListScreen({ theme, navigation }) {
       {list.length === 0 ? (
         <View style={styles.empty}>
           <Ionicons name="time-outline" size={48} color={theme.primary} />
-          <Text style={[styles.emptyTitle, { color: theme.text }]}>Nothing here yet</Text>
-          <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-            Tools you open will appear here.
-          </Text>
+          <Text style={[styles.emptyTitle, { color: theme.text }]}>{t('history.emptyTitle')}</Text>
+          <Text style={{ color: theme.secondary, textAlign: 'center' }}>{t('history.emptyHint')}</Text>
         </View>
       ) : (
         list.map((tool) => (

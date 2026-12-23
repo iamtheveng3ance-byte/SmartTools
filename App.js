@@ -28,6 +28,7 @@ import { ToolsProvider } from './src/services/ToolsContext';
 import { NotebookProvider } from './src/services/NotebookContext';
 import { CampusProvider } from './src/services/CampusContext';
 import { QuizProvider } from './src/services/QuizContext';
+import { LanguageProvider, useLanguage } from './src/services/LanguageContext';
 import ToolRow from './src/components/ToolRow';
 import CategoriesListScreen from './src/screens/CategoriesListScreen';
 import FavoritesListScreen from './src/screens/FavoritesListScreen';
@@ -168,29 +169,39 @@ function Page({ theme, children }) {
 }
 
 function HomeScreen({ theme, navigation }) {
+  const { t, tx } = useLanguage();
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
 
+  // Search matches both the English and the translated names.
   const filteredTools = tools.filter((tool) =>
-    (tool.name + ' ' + tool.category).toLowerCase().includes(query)
+    (
+      tool.name +
+      ' ' +
+      tx('tool.' + tool.name, tool.name) +
+      ' ' +
+      tool.category +
+      ' ' +
+      tx('cat.' + tool.category, tool.category)
+    )
+      .toLowerCase()
+      .includes(query)
   );
 
   return (
     <Page theme={theme}>
-      <Header title="Everything you need." theme={theme} />
+      <Header title={t('home.heading')} theme={theme} />
 
       <View style={[styles.hero, { backgroundColor: theme.primary }]}>
-        <Text style={styles.heroLabel}>WELCOME TO SMARTTOOLS</Text>
-        <Text style={styles.heroTitle}>Your everyday tools, all in one place.</Text>
-        <Text style={styles.heroDescription}>
-          Simple, smart and useful tools for your daily tasks.
-        </Text>
+        <Text style={styles.heroLabel}>{t('home.welcomeLabel')}</Text>
+        <Text style={styles.heroTitle}>{t('home.heroTitle')}</Text>
+        <Text style={styles.heroDescription}>{t('home.heroDesc')}</Text>
       </View>
 
       <View style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <Ionicons name="search-outline" size={20} color={theme.secondary} />
         <TextInput
-          placeholder="Search your tools..."
+          placeholder={t('home.search')}
           placeholderTextColor={theme.secondary}
           value={search}
           onChangeText={setSearch}
@@ -199,8 +210,8 @@ function HomeScreen({ theme, navigation }) {
       </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionTitle, { color: theme.text }]}>Categories</Text>
-        <Text style={[styles.sectionHint, { color: theme.secondary }]}>Explore tools</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('home.categories')}</Text>
+        <Text style={[styles.sectionHint, { color: theme.secondary }]}>{t('home.explore')}</Text>
       </View>
 
       <View style={styles.categoryGrid}>
@@ -213,15 +224,17 @@ function HomeScreen({ theme, navigation }) {
             <View style={[styles.categoryIcon, { backgroundColor: category.color + '20' }]}>
               <Ionicons name={category.icon} size={23} color={category.color} />
             </View>
-            <Text style={[styles.categoryName, { color: theme.text }]}>{category.name}</Text>
+            <Text style={[styles.categoryName, { color: theme.text }]}>
+              {tx('cat.' + category.name, category.name)}
+            </Text>
           </TouchableOpacity>
         ))}
       </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={[styles.sectionTitle, { color: theme.text }]}>All tools</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('home.allTools')}</Text>
         <Text style={[styles.sectionHint, { color: theme.secondary }]}>
-          {filteredTools.length} tools
+          {t('home.toolsCount', { count: filteredTools.length })}
         </Text>
       </View>
 
@@ -231,7 +244,7 @@ function HomeScreen({ theme, navigation }) {
 
       {filteredTools.length === 0 && (
         <Text style={{ color: theme.secondary, textAlign: 'center', padding: 20 }}>
-          No matching tools found.
+          {t('home.noMatch')}
         </Text>
       )}
     </Page>
@@ -247,6 +260,7 @@ const TAB_ICONS = {
 };
 
 function Tabs({ theme, isDark, toggleTheme }) {
+  const { t } = useLanguage();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -263,19 +277,19 @@ function Tabs({ theme, isDark, toggleTheme }) {
         ),
       })}
     >
-      <Tab.Screen name="Home">
+      <Tab.Screen name="Home" options={{ title: t('tab.Home') }}>
         {(props) => <HomeScreen {...props} theme={theme} />}
       </Tab.Screen>
-      <Tab.Screen name="Categories">
+      <Tab.Screen name="Categories" options={{ title: t('tab.Categories') }}>
         {(props) => <CategoriesListScreen {...props} theme={theme} />}
       </Tab.Screen>
-      <Tab.Screen name="Favorites">
+      <Tab.Screen name="Favorites" options={{ title: t('tab.Favorites') }}>
         {(props) => <FavoritesListScreen {...props} theme={theme} />}
       </Tab.Screen>
-      <Tab.Screen name="History">
+      <Tab.Screen name="History" options={{ title: t('tab.History') }}>
         {(props) => <HistoryListScreen {...props} theme={theme} />}
       </Tab.Screen>
-      <Tab.Screen name="Settings">
+      <Tab.Screen name="Settings" options={{ title: t('tab.Settings') }}>
         {(props) => (
           <SettingsScreen {...props} theme={theme} isDark={isDark} toggleTheme={toggleTheme} />
         )}
@@ -285,6 +299,7 @@ function Tabs({ theme, isDark, toggleTheme }) {
 }
 
 function MainApp() {
+  const { tx } = useLanguage();
   const [isDark, setIsDark] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [onboarded, setOnboarded] = useState(true);
@@ -363,7 +378,7 @@ function MainApp() {
             key={name}
             name={name}
             options={{
-              title,
+              title: tx('tool.' + title, tx('title.' + title, title)),
               headerStyle: { backgroundColor: theme.surface },
               headerTintColor: theme.text,
               headerShadowVisible: false,
@@ -380,15 +395,17 @@ function MainApp() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <ToolsProvider>
-        <NotebookProvider>
-          <CampusProvider>
-            <QuizProvider>
-              <MainApp />
-            </QuizProvider>
-          </CampusProvider>
-        </NotebookProvider>
-      </ToolsProvider>
+      <LanguageProvider>
+        <ToolsProvider>
+          <NotebookProvider>
+            <CampusProvider>
+              <QuizProvider>
+                <MainApp />
+              </QuizProvider>
+            </CampusProvider>
+          </NotebookProvider>
+        </ToolsProvider>
+      </LanguageProvider>
     </SafeAreaProvider>
   );
 }
