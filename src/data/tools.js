@@ -30,5 +30,6 @@ export const tools = [
   { name: 'Collage Maker', icon: 'grid-outline', category: 'Smart Studio', screen: 'Collage' },
   { name: 'Smart Studio', icon: 'sparkles-outline', category: 'Smart Studio', screen: 'Studio' },
   { name: 'Smart Campus', icon: 'school-outline', category: 'Smart Campus', screen: 'Campus' },
+  { name: 'Campus Account', icon: 'person-circle-outline', category: 'Smart Campus', screen: 'Account' },
   { name: 'Image to PDF', icon: 'document-outline', category: 'Smart Studio', screen: 'ImageToPdf' },
 ];

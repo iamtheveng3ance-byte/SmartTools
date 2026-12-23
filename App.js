@@ -66,6 +66,11 @@ import ScannerScreen from './src/screens/ScannerScreen';
 import NotebookNotesScreen from './src/screens/NotebookNotesScreen';
 import NoteEditorScreen from './src/screens/NoteEditorScreen';
 import ImageToPdfScreen from './src/screens/ImageToPdfScreen';
+import AccountScreen from './src/screens/AccountScreen';
+import ClassesScreen from './src/screens/ClassesScreen';
+import ClassScreen from './src/screens/ClassScreen';
+import OnlineQuizScreen from './src/screens/OnlineQuizScreen';
+import OnlineMarkingScreen from './src/screens/OnlineMarkingScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -107,6 +112,11 @@ const TOOL_SCREENS = [
   { name: 'Collage', title: 'Collage Maker', Component: CollageScreen },
   { name: 'Studio', title: 'Smart Studio', Component: StudioScreen },
   { name: 'Campus', title: 'Smart Campus', Component: CampusScreen },
+  { name: 'Account', title: 'My Account', Component: AccountScreen },
+  { name: 'Classes', title: 'Meri Classes', Component: ClassesScreen },
+  { name: 'Class', title: 'Class', Component: ClassScreen },
+  { name: 'OnlineQuiz', title: 'Online Quiz', Component: OnlineQuizScreen },
+  { name: 'OnlineMarking', title: 'Marking', Component: OnlineMarkingScreen },
   { name: 'SubjectDetail', title: 'Subject', Component: SubjectDetailScreen },
   { name: 'Attendance', title: 'Attendance', Component: AttendanceScreen },
   { name: 'Reports', title: 'Attendance Reports', Component: ReportsScreen },
