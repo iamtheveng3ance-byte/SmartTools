@@ -7,9 +7,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCampus } from '../services/CampusContext';
 import { isAuto, isBlank, marksFor, scoreOf, useQuizzes } from '../services/QuizContext';
+import { useLanguage } from '../services/LanguageContext';
 
 export default function QuizAttemptScreen({ route, navigation, theme }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { quizId, studentId } = route.params || {};
   const { students } = useCampus();
   const { quizzes, attemptFor, submitAttempt, saveMarks, deleteAttempt, loaded } = useQuizzes();
@@ -23,9 +25,9 @@ export default function QuizAttemptScreen({ route, navigation, theme }) {
   const [justSubmitted, setJustSubmitted] = useState(false);
 
   usePreventRemove(!attempt && Object.keys(answers).length > 0, ({ data }) =>
-    Alert.alert('Attempt chhor dein?', 'Jawab save nahi honge.', [
-      { text: 'Ruk jayein', style: 'cancel' },
-      { text: 'Chhor dein', style: 'destructive', onPress: () => navigation.dispatch(data.action) },
+    Alert.alert(t('quizAttempt.leaveTitle'), t('quizAttempt.leaveBody'), [
+      { text: t('quizAttempt.keepGoing'), style: 'cancel' },
+      { text: t('quizAttempt.leave'), style: 'destructive', onPress: () => navigation.dispatch(data.action) },
     ])
   );
 
@@ -39,10 +41,10 @@ export default function QuizAttemptScreen({ route, navigation, theme }) {
 
   const submit = () => {
     const left = quiz.questions.filter((q) => isBlank(answers[q.id])).length;
-    Alert.alert('Quiz submit karein?', left ? `${left} sawal khali hain.` : 'Submit ke baad jawab nahi badlenge.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('quizAttempt.submitTitle'), left ? t('quizAttempt.blankQuestions', { count: left }) : t('quizAttempt.submitWarning'), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Submit',
+        text: t('quizAttempt.submit'),
         onPress: () => {
           submitAttempt(quiz, studentId, answers);
           setJustSubmitted(true);
@@ -62,20 +64,20 @@ export default function QuizAttemptScreen({ route, navigation, theme }) {
       }
       const value = Number(text.trim().replace(',', '.'));
       if (!(value >= 0 && value <= q.marks)) {
-        return Alert.alert(`Q${i + 1}: marks 0 se ${q.marks} tak hon`);
+        return Alert.alert(t('marking.range', { number: i + 1, marks: q.marks }));
       }
       manual[q.id] = value;
     }
     saveMarks(attempt.id, manual);
     setDraftMarks({});
-    Alert.alert('Marks save ho gaye');
+    Alert.alert(t('marking.saved'));
   };
 
   const retake = () =>
-    Alert.alert('Dobara attempt?', 'Is student ke purane jawab aur marks delete ho jayenge.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('quizAttempt.retakeTitle'), t('quizAttempt.retakeBody'), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('delete'),
         style: 'destructive',
         onPress: () => {
           deleteAttempt(attempt.id);
@@ -89,13 +91,13 @@ export default function QuizAttemptScreen({ route, navigation, theme }) {
   if (attempt && justSubmitted) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={[styles.heading, { color: theme.text }]}>Quiz submit ho gayi</Text>
-        <Text style={{ color: theme.secondary, marginBottom: 20 }}>Phone teacher ko wapas dein.</Text>
+        <Text style={[styles.heading, { color: theme.text }]}>{t('quizAttempt.submitted')}</Text>
+        <Text style={{ color: theme.secondary, marginBottom: 20 }}>{t('quizAttempt.givePhoneBack')}</Text>
         <TouchableOpacity
           style={[styles.button, { backgroundColor: theme.primary, alignSelf: 'stretch' }]}
           onPress={() => setJustSubmitted(false)}
         >
-          <Text style={styles.buttonText}>Teacher: marking kholein</Text>
+          <Text style={styles.buttonText}>{t('quizAttempt.teacherMarking')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -113,9 +115,9 @@ export default function QuizAttemptScreen({ route, navigation, theme }) {
 
   const answerText = (q) => {
     const a = attempt.answers[q.id];
-    if (isBlank(a)) return '(khali)';
+    if (isBlank(a)) return t('marking.emptyAnswer');
     if (q.type === 'mcq') return q.options[a];
-    if (q.type === 'tf') return a ? 'True' : 'False';
+    if (q.type === 'tf') return a ? t('quiz.true') : t('quiz.false');
     return a;
   };
 
@@ -134,12 +136,12 @@ export default function QuizAttemptScreen({ route, navigation, theme }) {
         <Text style={[styles.heading, { color: theme.text }]}>{student.rollNo} · {student.name}</Text>
         <Text style={{ color: theme.secondary, marginBottom: 12 }}>
           {quiz.title}
-          {result ? ` · Score: ${result.score}/${result.total}${result.pending ? ` (${result.pending} sawal ki marking baqi)` : ''}` : ''}
+          {result ? ` · ${t('quizAttempt.score', { score: result.score, total: result.total })}${result.pending ? ` (${t('quizAttempt.markingPending', { count: result.pending })})` : ''}` : ''}
         </Text>
 
         {questions.map((q, i) => (
           <View key={q.id} style={[styles.card, card]}>
-            <Text style={{ color: theme.secondary, marginBottom: 4 }}>Q{i + 1} · {q.marks} marks</Text>
+            <Text style={{ color: theme.secondary, marginBottom: 4 }}>{t('quiz.questionSummary', { number: i + 1, type: t(`quiz.type.${q.type}`), marks: q.marks })}</Text>
             <Text style={{ color: theme.text, fontSize: 15, marginBottom: 10 }}>{q.text}</Text>
 
             {!attempt && q.type === 'mcq' &&
@@ -148,12 +150,12 @@ export default function QuizAttemptScreen({ route, navigation, theme }) {
               )}
             {!attempt && q.type === 'tf' &&
               [true, false].map((v) =>
-                choice(answers[q.id] === v, v ? 'True' : 'False', () => setAnswers((a) => ({ ...a, [q.id]: v })), String(v))
+                choice(answers[q.id] === v, v ? t('quiz.true') : t('quiz.false'), () => setAnswers((a) => ({ ...a, [q.id]: v })), String(v))
               )}
             {!attempt && !isAuto(q) && (
               <TextInput
                 style={[input, q.type === 'long' ? styles.long : styles.short]}
-                placeholder="Jawab likhein"
+                placeholder={t('quizAttempt.answerPlaceholder')}
                 placeholderTextColor={theme.secondary}
                 multiline
                 value={answers[q.id] || ''}
@@ -163,22 +165,22 @@ export default function QuizAttemptScreen({ route, navigation, theme }) {
 
             {attempt && (
               <>
-                <Text style={{ color: theme.text }}>Jawab: {answerText(q)}</Text>
+                <Text style={{ color: theme.text }}>{t('marking.answerLabel', { answer: answerText(q) })}</Text>
                 {isAuto(q) && (
                   <Text style={{ color: theme.primary, marginTop: 6 }}>
-                    {attempt.answers[q.id] === q.correct ? '✓ Sahi' : `✗ Ghalat. Sahi: ${q.type === 'mcq' ? q.options[q.correct] : q.correct ? 'True' : 'False'}`}
+                    {attempt.answers[q.id] === q.correct ? `✓ ${t('marking.correct')}` : `✗ ${t('quizAttempt.wrongCorrect', { answer: q.type === 'mcq' ? q.options[q.correct] : q.correct ? t('quiz.true') : t('quiz.false') })}`}
                     {' · '}{marksFor(attempt, q)}/{q.marks}
                   </Text>
                 )}
                 {!isAuto(q) && (
                   <>
                     {!!q.answerGuide && (
-                      <Text style={{ color: theme.secondary, marginTop: 6 }}>Model jawab: {q.answerGuide}</Text>
+                      <Text style={{ color: theme.secondary, marginTop: 6 }}>{t('quiz.answerGuideLabel')} {q.answerGuide}</Text>
                     )}
                     <TextInput
                       style={[input, { marginTop: 8 }]}
                       keyboardType="decimal-pad"
-                      placeholder={`Marks (0 - ${q.marks})`}
+                      placeholder={t('marking.marksRangePlaceholder', { marks: q.marks })}
                       placeholderTextColor={theme.secondary}
                       value={draftMarks[q.id] ?? String(marksFor(attempt, q) ?? '')}
                       onChangeText={(v) => setDraftMarks((d) => ({ ...d, [q.id]: v }))}
@@ -192,17 +194,17 @@ export default function QuizAttemptScreen({ route, navigation, theme }) {
 
         {!attempt ? (
           <TouchableOpacity style={[styles.button, { backgroundColor: theme.primary }]} onPress={submit}>
-            <Text style={styles.buttonText}>Submit</Text>
+            <Text style={styles.buttonText}>{t('quizAttempt.submit')}</Text>
           </TouchableOpacity>
         ) : (
           <>
             {questions.some((q) => !isAuto(q)) && (
               <TouchableOpacity style={[styles.button, { backgroundColor: theme.primary }]} onPress={save}>
-                <Text style={styles.buttonText}>Marks save karein</Text>
+                <Text style={styles.buttonText}>{t('marking.saveMarks')}</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity style={styles.retake} onPress={retake}>
-              <Text style={{ color: theme.secondary }}>Attempt delete karke dobara lein</Text>
+              <Text style={{ color: theme.secondary }}>{t('quizAttempt.retake')}</Text>
             </TouchableOpacity>
           </>
         )}

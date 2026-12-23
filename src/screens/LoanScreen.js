@@ -7,7 +7,7 @@ export default function LoanScreen({ theme }) {
   const [amount, setAmount] = useState('');
   const [rate, setRate] = useState('');
   const [months, setMonths] = useState('');
-  const num = (t) => parseFloat(t.replace(/,/g, '')) || 0;
+  const num = (rawValue) => parseFloat(rawValue.replace(/,/g, '')) || 0;
   const p = num(amount);
   const n = Math.floor(num(months));
   const r = num(rate) / 1200;

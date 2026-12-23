@@ -2,33 +2,35 @@ import React, { useRef, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../services/LanguageContext';
 
 const SLIDES = [
   {
     key: 'tools',
     icon: 'apps-outline',
     color: '#4777FF',
-    title: 'All your tools in one app',
-    text: 'Calculators, converters, text tools, QR codes and more. Everything you need every day, in one simple place.',
+    titleKey: 'onboarding.tools.title',
+    textKey: 'onboarding.tools.body',
   },
   {
     key: 'favorites',
     icon: 'heart-outline',
     color: '#E36D8D',
-    title: 'Save your favorites',
-    text: 'Tap the heart on any tool to keep it handy. Your recently used tools are always one tap away.',
+    titleKey: 'onboarding.favorites.title',
+    textKey: 'onboarding.favorites.body',
   },
   {
     key: 'private',
     icon: 'shield-checkmark-outline',
     color: '#13A88A',
-    title: 'Fast, private and offline',
-    text: 'Most tools work without internet, and your data stays on your device.',
+    titleKey: 'onboarding.private.title',
+    textKey: 'onboarding.private.body',
   },
 ];
 
 export default function OnboardingScreen({ theme, onFinish }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { width } = useWindowDimensions();
   const listRef = useRef(null);
   const [index, setIndex] = useState(0);
@@ -51,7 +53,7 @@ export default function OnboardingScreen({ theme, onFinish }) {
       <View style={styles.topRow}>
         {!isLast ? (
           <TouchableOpacity onPress={onFinish} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-            <Text style={{ color: theme.secondary, fontWeight: '700', fontSize: 15 }}>Skip</Text>
+            <Text style={{ color: theme.secondary, fontWeight: '700', fontSize: 15 }}>{t('onboarding.skip')}</Text>
           </TouchableOpacity>
         ) : (
           <Text style={{ fontSize: 15 }}> </Text>
@@ -72,8 +74,8 @@ export default function OnboardingScreen({ theme, onFinish }) {
             <View style={[styles.iconCircle, { backgroundColor: item.color + '22' }]}>
               <Ionicons name={item.icon} size={84} color={item.color} />
             </View>
-            <Text style={[styles.title, { color: theme.text }]}>{item.title}</Text>
-            <Text style={[styles.text, { color: theme.secondary }]}>{item.text}</Text>
+            <Text style={[styles.title, { color: theme.text }]}>{t(item.titleKey)}</Text>
+            <Text style={[styles.text, { color: theme.secondary }]}>{t(item.textKey)}</Text>
           </View>
         )}
       />
@@ -95,7 +97,7 @@ export default function OnboardingScreen({ theme, onFinish }) {
         </View>
 
         <TouchableOpacity style={[styles.button, { backgroundColor: theme.primary }]} onPress={next}>
-          <Text style={styles.buttonText}>{isLast ? 'Get Started' : 'Next'}</Text>
+          <Text style={styles.buttonText}>{isLast ? t('onboarding.start') : t('onboarding.next')}</Text>
         </TouchableOpacity>
       </View>
     </View>

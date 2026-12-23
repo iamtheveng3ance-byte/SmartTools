@@ -17,11 +17,13 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { useCampus } from '../services/CampusContext';
+import { useLanguage } from '../services/LanguageContext';
 
 const EMPTY = { week: '', title: '', details: '' };
 
 export default function SyllabusScreen({ theme, route }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { subjectId } = route.params;
   const { subjects, topicsOf, addTopic, updateTopic, deleteTopic, updateSubject } = useCampus();
   const subject = subjects.find((s) => s.id === subjectId);
@@ -31,13 +33,13 @@ export default function SyllabusScreen({ theme, route }) {
   if (!subject) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.secondary }}>This subject no longer exists.</Text>
+        <Text style={{ color: theme.secondary }}>{t('campus.subjectMissing')}</Text>
       </View>
     );
   }
 
   const topics = topicsOf(subjectId);
-  const done = topics.filter((t) => t.done).length;
+  const done = topics.filter((topic) => topic.done).length;
   const percent = topics.length ? Math.round((done / topics.length) * 100) : 0;
   const file = subject.syllabusFile;
 
@@ -53,7 +55,7 @@ export default function SyllabusScreen({ theme, route }) {
 
   const save = () => {
     if (!form.title.trim()) {
-      Alert.alert('Required', 'Please enter the topic title.');
+      Alert.alert(t('required'), t('syllabus.topicRequired'));
       return;
     }
     if (editId) {
@@ -69,10 +71,10 @@ export default function SyllabusScreen({ theme, route }) {
   };
 
   const confirmDelete = () =>
-    Alert.alert('Delete topic?', 'This topic will be removed from the syllabus.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('syllabus.deleteTitle'), t('syllabus.deleteBody'), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('delete'),
         style: 'destructive',
         onPress: () => {
           deleteTopic(editId);
@@ -103,7 +105,7 @@ export default function SyllabusScreen({ theme, route }) {
       removeStoredFile();
       updateSubject(subjectId, { syllabusFile: { name: asset.name || 'syllabus.pdf', uri: target.uri } });
     } catch (error) {
-      Alert.alert('Could not attach', String((error && error.message) || error));
+      Alert.alert(t('syllabus.attachFailed'), t('campus.errorDetail', { error: String((error && error.message) || error) }));
     }
   };
 
@@ -112,18 +114,18 @@ export default function SyllabusScreen({ theme, route }) {
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(file.uri, { mimeType: 'application/pdf' });
       } else {
-        Alert.alert('Not available', 'Opening files is not supported on this device.');
+        Alert.alert(t('syllabus.unavailable'), t('syllabus.openUnsupported'));
       }
     } catch (error) {
-      Alert.alert('Could not open', 'The file could not be opened. Try attaching it again.');
+      Alert.alert(t('syllabus.openFailed'), t('syllabus.openFailedBody'));
     }
   };
 
   const detachPdf = () =>
-    Alert.alert('Remove PDF?', 'The attached syllabus PDF will be removed from this subject.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('syllabus.removePdfTitle'), t('syllabus.removePdfBody'), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Remove',
+        text: t('remove'),
         style: 'destructive',
         onPress: () => {
           removeStoredFile();
@@ -147,24 +149,24 @@ export default function SyllabusScreen({ theme, route }) {
           {subject.name}
         </Text>
         <Text style={{ color: theme.secondary, fontSize: 12, marginBottom: 14 }}>
-          {[subject.code, subject.section && `Sec ${subject.section}`].filter(Boolean).join('  •  ')}
+          {[subject.code, subject.section && t('campus.sectionShort', { value: subject.section })].filter(Boolean).join('  •  ')}
         </Text>
 
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View style={styles.progressTop}>
-            <Text style={{ color: theme.text, fontWeight: '800' }}>Syllabus progress</Text>
+            <Text style={{ color: theme.text, fontWeight: '800' }}>{t('syllabus.progress')}</Text>
             <Text style={{ color: theme.primary, fontWeight: '800' }}>{percent}%</Text>
           </View>
           <View style={[styles.track, { backgroundColor: theme.border }]}>
             <View style={[styles.fill, { width: `${percent}%`, backgroundColor: '#13A88A' }]} />
           </View>
           <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 8 }}>
-            {done} of {topics.length} topics completed
+            {t('syllabus.topicsDone', { done, total: topics.length })}
           </Text>
         </View>
 
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.cardTitle, { color: theme.secondary }]}>SYLLABUS PDF</Text>
+          <Text style={[styles.cardTitle, { color: theme.secondary }]}>{t('syllabus.pdf')}</Text>
           {file ? (
             <>
               <Text style={{ color: theme.text, fontWeight: '700', marginBottom: 10 }} numberOfLines={1}>
@@ -172,32 +174,32 @@ export default function SyllabusScreen({ theme, route }) {
               </Text>
               <View style={styles.row}>
                 <TouchableOpacity style={[styles.smallButton, { backgroundColor: theme.primary }]} onPress={openPdf}>
-                  <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 12 }}>Open / Share</Text>
+                  <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 12 }}>{t('syllabus.openShare')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.smallButton, { borderColor: theme.border, borderWidth: 1 }]} onPress={attachPdf}>
-                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>Replace</Text>
+                  <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>{t('syllabus.replace')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.smallButton, { borderColor: '#E5484D', borderWidth: 1 }]} onPress={detachPdf}>
-                  <Text style={{ color: '#E5484D', fontWeight: '700', fontSize: 12 }}>Remove</Text>
+                  <Text style={{ color: '#E5484D', fontWeight: '700', fontSize: 12 }}>{t('remove')}</Text>
                 </TouchableOpacity>
               </View>
             </>
           ) : (
             <TouchableOpacity style={[styles.smallButton, { backgroundColor: theme.primary }]} onPress={attachPdf}>
               <Ionicons name="attach-outline" size={16} color="#FFFFFF" />
-              <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 12 }}>Attach PDF</Text>
+              <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 12 }}>{t('syllabus.attachPdf')}</Text>
             </TouchableOpacity>
           )}
         </View>
 
-        <Text style={[styles.section, { color: theme.secondary }]}>WEEKLY TOPICS</Text>
+        <Text style={[styles.section, { color: theme.secondary }]}>{t('syllabus.weeklyTopics')}</Text>
 
         {topics.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="list-outline" size={48} color={theme.primary} />
-            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>No topics yet</Text>
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>{t('syllabus.noTopics')}</Text>
             <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-              Add weekly topics and tick them off as you complete them.
+              {t('syllabus.noTopicsBody')}
             </Text>
           </View>
         ) : (
@@ -218,7 +220,7 @@ export default function SyllabusScreen({ theme, route }) {
               </TouchableOpacity>
               <TouchableOpacity style={{ flex: 1 }} onPress={() => openEdit(topic)}>
                 {topic.week ? (
-                  <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '800' }}>WEEK {topic.week}</Text>
+                  <Text style={{ color: theme.primary, fontSize: 11, fontWeight: '800' }}>{t('syllabus.week', { week: topic.week })}</Text>
                 ) : null}
                 <Text
                   style={{
@@ -244,42 +246,42 @@ export default function SyllabusScreen({ theme, route }) {
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 14 }]}>
         <TouchableOpacity style={[styles.addButton, { backgroundColor: theme.primary }]} onPress={openNew}>
           <Ionicons name="add" size={22} color="#FFFFFF" />
-          <Text style={styles.addText}>Add topic</Text>
+          <Text style={styles.addText}>{t('syllabus.addTopic')}</Text>
         </TouchableOpacity>
       </View>
 
       <Modal visible={form !== null} transparent animationType="slide" onRequestClose={() => setForm(null)}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.overlay}>
           <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
-            <Text style={[styles.sheetTitle, { color: theme.text }]}>{editId ? 'Edit topic' : 'Add topic'}</Text>
+            <Text style={[styles.sheetTitle, { color: theme.text }]}>{editId ? t('syllabus.editTopic') : t('syllabus.addTopic')}</Text>
             <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 380 }}>
               {form && (
                 <>
-                  <Text style={[styles.label, { color: theme.secondary }]}>Week</Text>
+                  <Text style={[styles.label, { color: theme.secondary }]}>{t('syllabus.weekLabel')}</Text>
                   <TextInput
                     style={inputStyle}
                     value={form.week}
                     onChangeText={(v) => setForm({ ...form, week: v })}
-                    placeholder="e.g. 1"
+                    placeholder={t('syllabus.weekPlaceholder')}
                     placeholderTextColor={theme.secondary}
                     keyboardType="numeric"
                     maxLength={3}
                   />
-                  <Text style={[styles.label, { color: theme.secondary }]}>Topic title *</Text>
+                  <Text style={[styles.label, { color: theme.secondary }]}>{t('syllabus.topicTitle')}</Text>
                   <TextInput
                     style={inputStyle}
                     value={form.title}
                     onChangeText={(v) => setForm({ ...form, title: v })}
-                    placeholder="e.g. Introduction to Programming"
+                    placeholder={t('syllabus.topicPlaceholder')}
                     placeholderTextColor={theme.secondary}
                     maxLength={100}
                   />
-                  <Text style={[styles.label, { color: theme.secondary }]}>Chapters / learning objectives</Text>
+                  <Text style={[styles.label, { color: theme.secondary }]}>{t('syllabus.details')}</Text>
                   <TextInput
                     style={[inputStyle, { height: 110, paddingTop: 12 }]}
                     value={form.details}
                     onChangeText={(v) => setForm({ ...form, details: v })}
-                    placeholder="Optional details"
+                    placeholder={t('syllabus.detailsPlaceholder')}
                     placeholderTextColor={theme.secondary}
                     multiline
                     textAlignVertical="top"
@@ -290,18 +292,18 @@ export default function SyllabusScreen({ theme, route }) {
             </ScrollView>
             <View style={styles.sheetButtons}>
               <TouchableOpacity style={[styles.sheetButton, { borderColor: theme.border }]} onPress={() => setForm(null)}>
-                <Text style={{ color: theme.text, fontWeight: '700' }}>Cancel</Text>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>{t('cancel')}</Text>
               </TouchableOpacity>
               {editId && (
                 <TouchableOpacity style={[styles.sheetButton, { borderColor: '#E5484D' }]} onPress={confirmDelete}>
-                  <Text style={{ color: '#E5484D', fontWeight: '700' }}>Delete</Text>
+                  <Text style={{ color: '#E5484D', fontWeight: '700' }}>{t('delete')}</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity
                 style={[styles.sheetButton, { backgroundColor: theme.primary, borderColor: theme.primary }]}
                 onPress={save}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Save</Text>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('save')}</Text>
               </TouchableOpacity>
             </View>
           </View>

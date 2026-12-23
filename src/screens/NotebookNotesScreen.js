@@ -3,20 +3,23 @@ import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNotebooks } from '../services/NotebookContext';
+import { useLanguage } from '../services/LanguageContext';
 
 const FILTERS = [
-  ['active', 'Notes'],
-  ['favorites', 'Favorites'],
-  ['archived', 'Archived'],
+  ['active', 'notebookNotes.filter.notes'],
+  ['favorites', 'notebookNotes.filter.favorites'],
+  ['archived', 'notebookNotes.filter.archived'],
 ];
 
-function formatDate(ts) {
+function formatDate(ts, locale) {
   const d = new Date(ts);
-  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(d);
 }
 
 export default function NotebookNotesScreen({ theme, navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { t, lang } = useLanguage();
+  const locale = lang === 'ur' ? 'ur-PK' : lang === 'ar' ? 'ar' : 'en-US';
   const { notebookId } = route.params;
   const { notebooks, notes, createNote } = useNotebooks();
   const [query, setQuery] = useState('');
@@ -33,7 +36,7 @@ export default function NotebookNotesScreen({ theme, navigation, route }) {
   if (!notebook) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.secondary }}>This notebook no longer exists.</Text>
+        <Text style={{ color: theme.secondary }}>{t('notebookNotes.missing')}</Text>
       </View>
     );
   }
@@ -71,13 +74,13 @@ export default function NotebookNotesScreen({ theme, navigation, route }) {
             style={[styles.searchInput, { color: theme.text }]}
             value={query}
             onChangeText={setQuery}
-            placeholder="Search notes..."
+            placeholder={t('notebookNotes.search')}
             placeholderTextColor={theme.secondary}
           />
         </View>
 
         <View style={styles.filterRow}>
-          {FILTERS.map(([id, label]) => {
+          {FILTERS.map(([id, labelKey]) => {
             const active = filter === id;
             return (
               <TouchableOpacity
@@ -92,7 +95,7 @@ export default function NotebookNotesScreen({ theme, navigation, route }) {
                 ]}
               >
                 <Text style={{ color: active ? '#FFFFFF' : theme.text, fontWeight: '700', fontSize: 12 }}>
-                  {label}
+                  {t(labelKey)}
                 </Text>
               </TouchableOpacity>
             );
@@ -103,7 +106,7 @@ export default function NotebookNotesScreen({ theme, navigation, route }) {
             style={[styles.chip, { backgroundColor: theme.surface, borderColor: theme.border }]}
           >
             <Text style={{ color: theme.text, fontWeight: '700', fontSize: 12 }}>
-              {sort === 'new' ? 'Newest' : 'A-Z'}
+              {sort === 'new' ? t('notebookNotes.newest') : t('notebookNotes.az')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -112,11 +115,11 @@ export default function NotebookNotesScreen({ theme, navigation, route }) {
           <View style={styles.empty}>
             <Ionicons name="document-text-outline" size={48} color={theme.primary} />
             <Text style={[styles.emptyTitle, { color: theme.text }]}>
-              {q ? 'No matching notes' : filter === 'active' ? 'No notes yet' : 'Nothing here'}
+              {q ? t('notebookNotes.noMatch') : filter === 'active' ? t('notebookNotes.noNotes') : t('notebookNotes.nothingHere')}
             </Text>
             {!q && filter === 'active' && (
               <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-                Tap "New note" to write your first one.
+                {t('notebookNotes.firstNoteHint')}
               </Text>
             )}
           </View>
@@ -130,7 +133,7 @@ export default function NotebookNotesScreen({ theme, navigation, route }) {
             >
               <View style={styles.cardTop}>
                 <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
-                  {note.title.trim() || 'Untitled'}
+                  {note.title.trim() || t('notebookNotes.untitled')}
                 </Text>
                 {note.pinned && <Ionicons name="pin" size={15} color={theme.primary} />}
                 {note.favorite && <Ionicons name="heart" size={15} color="#E5484D" />}
@@ -141,7 +144,7 @@ export default function NotebookNotesScreen({ theme, navigation, route }) {
                 </Text>
               ) : null}
               <Text style={{ color: theme.secondary, fontSize: 11, marginTop: 8 }}>
-                {formatDate(note.updatedAt)}
+                {formatDate(note.updatedAt, locale)}
               </Text>
             </TouchableOpacity>
           ))
@@ -151,7 +154,7 @@ export default function NotebookNotesScreen({ theme, navigation, route }) {
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 14 }]}>
         <TouchableOpacity style={[styles.addButton, { backgroundColor: notebook.color }]} onPress={addNote}>
           <Ionicons name="add" size={22} color="#FFFFFF" />
-          <Text style={styles.addText}>New note</Text>
+          <Text style={styles.addText}>{t('notebookNotes.newNote')}</Text>
         </TouchableOpacity>
       </View>
     </View>

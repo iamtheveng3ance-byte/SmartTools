@@ -6,11 +6,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCampus } from '../services/CampusContext';
 import { supabase } from '../services/supabase';
+import { useLanguage } from '../services/LanguageContext';
 
 const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 
 export default function ClassesScreen({ navigation, theme }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { subjects, studentsOf } = useCampus();
   const [role, setRole] = useState(null);
   const [classes, setClasses] = useState([]);
@@ -22,7 +24,7 @@ export default function ClassesScreen({ navigation, theme }) {
 
   const load = useCallback(async () => {
     if (!supabase) {
-      setError('Supabase keys nahi milin.');
+      setError(t('account.noSupabase'));
       setLoading(false);
       return;
     }
@@ -31,7 +33,7 @@ export default function ClassesScreen({ navigation, theme }) {
     const { data: auth } = await supabase.auth.getSession();
     const userId = auth.session?.user.id;
     if (!userId) {
-      setError('Pehle My Account se login karein.');
+      setError(t('classes.loginFirst'));
       setLoading(false);
       return;
     }
@@ -49,7 +51,7 @@ export default function ClassesScreen({ navigation, theme }) {
       setClasses(list.data);
     }
     setLoading(false);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -63,9 +65,9 @@ export default function ClassesScreen({ navigation, theme }) {
     setBusy(false);
     if (failed) {
       const message = failed.message.includes('one_approved_roll')
-        ? 'Yeh roll number is class mein pehle se approved hai.'
+        ? t('classes.duplicateRoll')
         : failed.message;
-      return Alert.alert('Nahi ho saka', message);
+      return Alert.alert(t('classes.actionFailed'), message);
     }
     onDone?.();
     load();
@@ -86,18 +88,18 @@ export default function ClassesScreen({ navigation, theme }) {
 
   const confirm = (title, message, action) =>
     Alert.alert(title, message, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Haan', style: 'destructive', onPress: action },
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('yes'), style: 'destructive', onPress: action },
     ]);
 
   const join = () => {
-    if (!code.trim() || !roll.trim()) return Alert.alert('Class code aur roll number likhein');
+    if (!code.trim() || !roll.trim()) return Alert.alert(t('classes.joinRequired'));
     run(
       () => supabase.rpc('join_class', { p_code: code, p_roll: roll }),
       () => {
         setCode('');
         setRoll('');
-        Alert.alert('Request bhej di', 'Teacher ki approval ka intezar karein.');
+        Alert.alert(t('classes.requestSent'), t('classes.waitApproval'));
       }
     );
   };
@@ -120,7 +122,7 @@ export default function ClassesScreen({ navigation, theme }) {
         <View style={card}>
           <Text style={{ color: theme.text }}>{error}</Text>
           <TouchableOpacity onPress={load} style={styles.action}>
-            <Text style={link}>Dobara koshish karein</Text>
+            <Text style={link}>{t('online.retryHint')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -128,17 +130,17 @@ export default function ClassesScreen({ navigation, theme }) {
       {!error && role === 'student' && (
         <>
           <View style={card}>
-            <Text style={title}>Class join karein</Text>
+            <Text style={title}>{t('classes.join')}</Text>
             <TextInput
-              style={input} placeholder="Class code" placeholderTextColor={theme.secondary}
+              style={input} placeholder={t('classes.code')} placeholderTextColor={theme.secondary}
               autoCapitalize="characters" autoCorrect={false} value={code} onChangeText={setCode}
             />
             <TextInput
-              style={input} placeholder="Roll number" placeholderTextColor={theme.secondary}
+              style={input} placeholder={t('campus.student.roll')} placeholderTextColor={theme.secondary}
               value={roll} onChangeText={setRoll}
             />
             <TouchableOpacity style={[styles.button, { backgroundColor: theme.primary }]} onPress={join} disabled={busy}>
-              <Text style={styles.buttonText}>Request bhejein</Text>
+              <Text style={styles.buttonText}>{t('classes.sendRequest')}</Text>
             </TouchableOpacity>
           </View>
           {classes.map((c) => (
@@ -147,7 +149,7 @@ export default function ClassesScreen({ navigation, theme }) {
               <Text style={muted}>{[c.code, c.section].filter(Boolean).join(' · ')}</Text>
               {c.enrollments.map((e) => (
                 <Text key={e.id} style={[link, { marginTop: 6 }]}>
-                  Roll {e.roll_no} · {e.status === 'approved' ? 'Approved' : 'Approval baqi'}
+                  {t('classes.rollStatus', { roll: e.roll_no, status: e.status === 'approved' ? t('classes.approved') : t('classes.approvalPending') })}
                 </Text>
               ))}
               {c.enrollments.some((e) => e.status === 'approved') && (
@@ -155,7 +157,7 @@ export default function ClassesScreen({ navigation, theme }) {
                   style={[styles.button, { backgroundColor: theme.primary }]}
                   onPress={() => navigation.navigate('Class', { classId: c.id })}
                 >
-                  <Text style={styles.buttonText}>Class kholein</Text>
+                  <Text style={styles.buttonText}>{t('classes.openClass')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -176,12 +178,12 @@ export default function ClassesScreen({ navigation, theme }) {
                   style={[styles.button, { backgroundColor: theme.primary, marginBottom: 10 }]}
                   onPress={() => navigation.navigate('Class', { classId: c.id })}
                 >
-                  <Text style={styles.buttonText}>Class kholein (data aur quiz)</Text>
+                  <Text style={styles.buttonText}>{t('classes.openClassData')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => Share.share({ message: `${c.name} ka class code: ${c.join_code}` })}
                 >
-                  <Text style={link}>Code share karein</Text>
+                  <Text style={link}>{t('classes.shareCode')}</Text>
                 </TouchableOpacity>
 
                 {c.enrollments.map((e) => {
@@ -190,25 +192,25 @@ export default function ClassesScreen({ navigation, theme }) {
                     <View key={e.id} style={[styles.request, { borderColor: theme.border }]}>
                       <Text style={{ color: theme.text }}>{e.roll_no} · {e.full_name}</Text>
                       <Text style={muted}>
-                        {match ? `Aap ke record mein: ${match.name}` : 'Yeh roll number aap ke record mein nahi'}
+                        {match ? t('classes.localStudent', { name: match.name }) : t('classes.rollNotOnDevice')}
                       </Text>
                       <View style={styles.row}>
                         {e.status === 'pending' ? (
                           <TouchableOpacity onPress={() => approve(e)} disabled={busy}>
-                            <Text style={link}>Approve</Text>
+                            <Text style={link}>{t('classes.approve')}</Text>
                           </TouchableOpacity>
                         ) : (
-                          <Text style={muted}>Approved</Text>
+                          <Text style={muted}>{t('classes.approved')}</Text>
                         )}
                         <TouchableOpacity
                           disabled={busy}
                           onPress={() =>
-                            confirm('Student hatayein?', e.full_name, () =>
+                            confirm(t('classes.removeStudentTitle'), e.full_name, () =>
                               run(() => supabase.from('enrollments').delete().eq('id', e.id))
                             )
                           }
                         >
-                          <Text style={muted}>{e.status === 'pending' ? 'Reject' : 'Remove'}</Text>
+                          <Text style={muted}>{e.status === 'pending' ? t('classes.reject') : t('remove')}</Text>
                         </TouchableOpacity>
                       </View>
                     </View>
@@ -218,12 +220,12 @@ export default function ClassesScreen({ navigation, theme }) {
                 <TouchableOpacity
                   style={styles.action}
                   onPress={() =>
-                    confirm('Online class delete karein?', 'Phone wala subject delete nahi hoga.', () =>
+                    confirm(t('classes.deleteOnlineTitle'), t('classes.deleteOnlineBody'), () =>
                       run(() => supabase.from('classes').delete().eq('id', c.id))
                     )
                   }
                 >
-                  <Text style={muted}>Online class delete karein</Text>
+                  <Text style={muted}>{t('classes.deleteOnline')}</Text>
                 </TouchableOpacity>
               </View>
             );
@@ -232,14 +234,14 @@ export default function ClassesScreen({ navigation, theme }) {
           {offline.map((s) => (
             <View key={s.id} style={card}>
               <Text style={title}>{s.name}</Text>
-              <Text style={muted}>Abhi sirf phone par hai</Text>
+              <Text style={muted}>{t('classes.offlineOnly')}</Text>
               <TouchableOpacity onPress={() => publish(s)} disabled={busy} style={styles.action}>
-                <Text style={link}>Online class banayein</Text>
+                <Text style={link}>{t('classes.publishOnline')}</Text>
               </TouchableOpacity>
             </View>
           ))}
           {!loading && subjects.length === 0 && classes.length === 0 && (
-            <Text style={muted}>Pehle Smart Campus mein subject banayein.</Text>
+            <Text style={muted}>{t('analytics.noSubject')}</Text>
           )}
         </>
       )}

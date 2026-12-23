@@ -3,9 +3,11 @@ import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { totalMarks, useQuizzes } from '../services/QuizContext';
+import { useLanguage } from '../services/LanguageContext';
 
 export default function QuizzesScreen({ route, navigation, theme }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { quizzes, loaded, addQuiz, deleteQuiz } = useQuizzes();
   const [title, setTitle] = useState('');
 
@@ -16,7 +18,7 @@ export default function QuizzesScreen({ route, navigation, theme }) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <Text style={{ color: theme.text, textAlign: 'center' }}>
-          Subject nahi mila. Params: {JSON.stringify(params)}
+          {t('quizzes.subjectMissing')}
         </Text>
       </View>
     );
@@ -26,16 +28,16 @@ export default function QuizzesScreen({ route, navigation, theme }) {
   const card = { backgroundColor: theme.surface, borderColor: theme.border };
 
   const create = () => {
-    if (!title.trim()) return Alert.alert('Quiz ka naam likhein');
+    if (!title.trim()) return Alert.alert(t('quizzes.titleRequired'));
     const quizId = addQuiz(subjectId, title.trim());
     setTitle('');
     navigation.navigate('QuizEditor', { quizId });
   };
 
   const confirmDelete = (quiz) =>
-    Alert.alert('Quiz delete karein?', quiz.title, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => deleteQuiz(quiz.id) },
+    Alert.alert(t('quizzes.deleteTitle'), quiz.title, [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('delete'), style: 'destructive', onPress: () => deleteQuiz(quiz.id) },
     ]);
 
   return (
@@ -47,7 +49,7 @@ export default function QuizzesScreen({ route, navigation, theme }) {
       <View style={[styles.card, card]}>
         <TextInput
           style={[styles.input, { color: theme.text, borderColor: theme.border }]}
-          placeholder="Quiz ka naam (jaise: Quiz 1)"
+          placeholder={t('quizzes.titlePlaceholder')}
           placeholderTextColor={theme.secondary}
           value={title}
           onChangeText={setTitle}
@@ -57,13 +59,13 @@ export default function QuizzesScreen({ route, navigation, theme }) {
           onPress={create}
           disabled={!loaded}
         >
-          <Text style={styles.buttonText}>Nayi Quiz banayein</Text>
+          <Text style={styles.buttonText}>{t('quizzes.create')}</Text>
         </TouchableOpacity>
       </View>
 
       {loaded && list.length === 0 && (
         <Text style={{ color: theme.secondary, textAlign: 'center', marginTop: 24 }}>
-          Abhi koi quiz nahi.
+          {t('quizzes.empty')}
         </Text>
       )}
 
@@ -76,7 +78,7 @@ export default function QuizzesScreen({ route, navigation, theme }) {
           <View style={{ flex: 1 }}>
             <Text style={[styles.title, { color: theme.text }]}>{quiz.title}</Text>
             <Text style={{ color: theme.secondary }}>
-              {quiz.questions.length} sawal · {totalMarks(quiz)} marks
+              {t('quizzes.summary', { questions: quiz.questions.length, marks: totalMarks(quiz) })}
             </Text>
           </View>
           <TouchableOpacity onPress={() => confirmDelete(quiz)} hitSlop={12}>

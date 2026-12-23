@@ -3,9 +3,11 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCampus } from '../services/CampusContext';
 import { scoreOf, useQuizzes } from '../services/QuizContext';
+import { useLanguage } from '../services/LanguageContext';
 
 export default function QuizResultsScreen({ route, navigation, theme }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { studentsOf, loaded: campusLoaded } = useCampus();
   const { quizzes, attempts, attemptFor, loaded } = useQuizzes();
   const quiz = quizzes.find((q) => q.id === route.params?.quizId);
@@ -45,12 +47,12 @@ export default function QuizResultsScreen({ route, navigation, theme }) {
     >
       <Text style={[styles.heading, { color: theme.text }]}>{quiz.title}</Text>
       <Text style={{ color: theme.secondary, marginBottom: 12 }}>
-        Attempt: {attempted.length}/{students.length} · Marking baqi: {attempted.length - checked.length}
-        {average !== null ? ` · Class average: ${average}%` : ''}
+        {t('quizResults.summary', { attempted: attempted.length, students: students.length, pending: attempted.length - checked.length })}
+        {average !== null ? ` · ${t('quizResults.classAverage', { average })}` : ''}
       </Text>
 
       {students.length === 0 && (
-        <Text style={{ color: theme.secondary }}>Is subject mein koi student nahi. Pehle students add karein.</Text>
+        <Text style={{ color: theme.secondary }}>{t('quizResults.noStudents')}</Text>
       )}
 
       {rows.map(({ student, result, count, score, total }) => (
@@ -67,12 +69,12 @@ export default function QuizResultsScreen({ route, navigation, theme }) {
             </Text>
             {count > 0 && (
               <Text style={{ color: theme.secondary }}>
-                Tamam quizzes ({count}): {score}/{total}
+                {t('quizResults.allQuizzes', { count, score, total })}
               </Text>
             )}
           </View>
           <Text style={{ color: result ? theme.primary : theme.secondary, fontWeight: '600' }}>
-            {!result ? 'Attempt karein' : result.pending ? 'Marking baqi' : `${result.score}/${result.total}`}
+            {!result ? t('quizResults.attempt') : result.pending ? t('quizResults.pending') : `${result.score}/${result.total}`}
           </Text>
         </TouchableOpacity>
       ))}

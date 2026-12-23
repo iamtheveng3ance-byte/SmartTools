@@ -16,6 +16,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { useLanguage } from '../services/LanguageContext';
 
 const MAX_WIDTH = 1240;
 
@@ -42,6 +43,7 @@ const pageHtml = async (uri) => {
 
 export default function DocumentScannerScreen({ theme }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const [pages, setPages] = useState([]);
   const [busy, setBusy] = useState(false);
 
@@ -49,8 +51,8 @@ export default function DocumentScannerScreen({ theme }) {
     const DocumentScanner = loadScanner();
     if (!DocumentScanner || typeof DocumentScanner.scanDocument !== 'function') {
       Alert.alert(
-        'New app build needed',
-        'The document scanner is part of the SmartTools development build. Install the newest build, then try again.'
+        t('doc.buildNeeded'),
+        t('doc.buildNeededBody')
       );
       return;
     }
@@ -58,7 +60,7 @@ export default function DocumentScannerScreen({ theme }) {
       if (Platform.OS === 'android') {
         const result = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA);
         if (result !== PermissionsAndroid.RESULTS.GRANTED) {
-          Alert.alert('Permission needed', 'Allow camera access to scan documents.');
+          Alert.alert(t('doc.permissionNeeded'), t('doc.permissionBody'));
           return;
         }
       }
@@ -67,7 +69,7 @@ export default function DocumentScannerScreen({ theme }) {
         setPages((old) => [...old, ...scannedImages]);
       }
     } catch (error) {
-      Alert.alert('Could not scan', String((error && error.message) || error));
+      Alert.alert(t('doc.scanFailed'), t('doc.errorBody', { error: String((error && error.message) || error) }));
     }
   };
 
@@ -80,9 +82,9 @@ export default function DocumentScannerScreen({ theme }) {
   };
 
   const clearAll = () =>
-    Alert.alert('Clear all pages?', 'The scanned pages will be removed from this list.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Clear', style: 'destructive', onPress: () => setPages([]) },
+    Alert.alert(t('doc.clearTitle'), t('doc.clearBody'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('doc.clear'), style: 'destructive', onPress: () => setPages([]) },
     ]);
 
   const createPdf = async () => {
@@ -102,7 +104,7 @@ export default function DocumentScannerScreen({ theme }) {
       await new File(uri).copy(target);
       await Sharing.shareAsync(target.uri, { mimeType: 'application/pdf' });
     } catch (error) {
-      Alert.alert('Could not create PDF', String((error && error.message) || error));
+      Alert.alert(t('doc.pdfFailed'), t('doc.errorBody', { error: String((error && error.message) || error) }));
     } finally {
       setBusy(false);
     }
@@ -117,15 +119,15 @@ export default function DocumentScannerScreen({ theme }) {
         {pages.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="scan-outline" size={64} color={theme.primary} />
-            <Text style={{ color: theme.text, fontSize: 18, fontWeight: '800' }}>Scan a document</Text>
+            <Text style={{ color: theme.text, fontSize: 18, fontWeight: '800' }}>{t('doc.emptyTitle')}</Text>
             <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-              The scanner finds the page edges, crops and cleans the image. You can scan many pages in one go.
+              {t('doc.emptyBody')}
             </Text>
           </View>
         ) : (
           <>
             <Text style={{ color: theme.secondary, fontSize: 12, marginBottom: 12 }}>
-              {pages.length} {pages.length === 1 ? 'page' : 'pages'}
+              {t('doc.pageCount', { count: pages.length })}
             </Text>
             {pages.map((uri, index) => (
               <View
@@ -133,19 +135,19 @@ export default function DocumentScannerScreen({ theme }) {
                 style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}
               >
                 <Image source={{ uri }} style={styles.thumb} />
-                <Text style={{ flex: 1, color: theme.text, fontWeight: '700' }}>Page {index + 1}</Text>
+                <Text style={{ flex: 1, color: theme.text, fontWeight: '700' }}>{t('doc.pageNumber', { number: index + 1 })}</Text>
                 {index > 0 && (
                   <TouchableOpacity onPress={() => moveUp(index)}>
-                    <Text style={[styles.action, { color: theme.primary }]}>Up</Text>
+                    <Text style={[styles.action, { color: theme.primary }]}>{t('doc.up')}</Text>
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity onPress={() => remove(index)}>
-                  <Text style={[styles.action, { color: '#E5484D' }]}>Remove</Text>
+                  <Text style={[styles.action, { color: '#E5484D' }]}>{t('remove')}</Text>
                 </TouchableOpacity>
               </View>
             ))}
             <TouchableOpacity onPress={clearAll}>
-              <Text style={{ color: theme.secondary, textAlign: 'center', marginTop: 8 }}>Clear all</Text>
+              <Text style={{ color: theme.secondary, textAlign: 'center', marginTop: 8 }}>{t('doc.clearAll')}</Text>
             </TouchableOpacity>
           </>
         )}
@@ -164,7 +166,7 @@ export default function DocumentScannerScreen({ theme }) {
         >
           <Ionicons name="scan-outline" size={20} color={pages.length > 0 ? theme.primary : '#FFFFFF'} />
           <Text style={{ color: pages.length > 0 ? theme.text : '#FFFFFF', fontWeight: '800' }}>
-            {pages.length > 0 ? 'Scan more' : 'Start scanning'}
+            {pages.length > 0 ? t('doc.scanMore') : t('doc.startScanning')}
           </Text>
         </TouchableOpacity>
         {pages.length > 0 && (
@@ -174,7 +176,7 @@ export default function DocumentScannerScreen({ theme }) {
             disabled={busy}
           >
             <Ionicons name="document-text-outline" size={20} color="#FFFFFF" />
-            <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{busy ? 'Creating...' : 'Create PDF'}</Text>
+            <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{busy ? t('doc.creating') : t('doc.createPdf')}</Text>
           </TouchableOpacity>
         )}
       </View>

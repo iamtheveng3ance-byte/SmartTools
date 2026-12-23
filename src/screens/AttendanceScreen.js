@@ -3,21 +3,20 @@ import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCampus, todayKey } from '../services/CampusContext';
+import { useLanguage } from '../services/LanguageContext';
 
 const STATUS = [
-  ['P', 'Present', '#13A88A'],
-  ['A', 'Absent', '#E5484D'],
-  ['L', 'Late', '#E69B37'],
+  ['P', 'att.status.P', '#13A88A'],
+  ['A', 'att.status.A', '#E5484D'],
+  ['L', 'att.status.L', '#E69B37'],
 ];
 const FILTERS = [
-  ['all', 'All'],
-  ['none', 'Unmarked'],
-  ['P', 'Present'],
-  ['A', 'Absent'],
-  ['L', 'Late'],
+  ['all', 'att.filter.all'],
+  ['none', 'att.filter.none'],
+  ['P', 'att.status.P'],
+  ['A', 'att.status.A'],
+  ['L', 'att.status.L'],
 ];
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const parseKey = (key) => {
   const [y, m, d] = key.split('-').map(Number);
@@ -29,13 +28,15 @@ const shiftDate = (key, days) => {
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
-const prettyDate = (key) => {
+const prettyDate = (key, locale) => {
   const d = parseKey(key);
-  return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(d);
 };
 
 export default function AttendanceScreen({ theme, navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { t, lang } = useLanguage();
+  const locale = lang === 'ur' ? 'ur-PK' : lang === 'ar' ? 'ar' : 'en-US';
   const { subjectId } = route.params;
   const { subjects, loaded, studentsOf, attendance, getAttendance, saveAttendance } = useCampus();
   const subject = subjects.find((s) => s.id === subjectId);
@@ -62,9 +63,9 @@ export default function AttendanceScreen({ theme, navigation, route }) {
     const unsubscribe = navigation.addListener('beforeRemove', (e) => {
       if (!dirty) return;
       e.preventDefault();
-      Alert.alert('Discard changes?', 'This attendance has not been saved.', [
-        { text: 'Keep editing', style: 'cancel' },
-        { text: 'Discard', style: 'destructive', onPress: () => navigation.dispatch(e.data.action) },
+      Alert.alert(t('att.discardTitle'), t('att.discardBody'), [
+        { text: t('att.keepEditing'), style: 'cancel' },
+        { text: t('att.discard'), style: 'destructive', onPress: () => navigation.dispatch(e.data.action) },
       ]);
     });
     return unsubscribe;
@@ -73,7 +74,7 @@ export default function AttendanceScreen({ theme, navigation, route }) {
   if (!subject) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.secondary }}>This subject no longer exists.</Text>
+        <Text style={{ color: theme.secondary }}>{t('campus.subjectMissing')}</Text>
       </View>
     );
   }
@@ -111,9 +112,9 @@ export default function AttendanceScreen({ theme, navigation, route }) {
   const changeDate = (key) => {
     if (key === dateKey) return;
     if (dirty) {
-      Alert.alert('Unsaved changes', 'Discard the current changes and switch date?', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Discard', style: 'destructive', onPress: () => setDateKey(key) },
+      Alert.alert(t('att.unsavedTitle'), t('att.switchDateBody'), [
+        { text: t('cancel'), style: 'cancel' },
+        { text: t('att.discard'), style: 'destructive', onPress: () => setDateKey(key) },
       ]);
     } else {
       setDateKey(key);
@@ -122,12 +123,12 @@ export default function AttendanceScreen({ theme, navigation, route }) {
 
   const review = () => {
     if (list.length === 0) {
-      Alert.alert('No students', 'Add students to this subject first.');
+      Alert.alert(t('att.noStudents'), t('att.addStudentsFirst'));
       return;
     }
     if (unmarked > 0) {
       setFilter('none');
-      Alert.alert('Mark everyone first', `${unmarked} student(s) are not marked yet. They are shown in the Unmarked filter.`);
+      Alert.alert(t('att.markEveryone'), t('att.unmarkedNotice', { count: unmarked }));
       return;
     }
     setConfirming(true);
@@ -141,7 +142,7 @@ export default function AttendanceScreen({ theme, navigation, route }) {
     saveAttendance(subjectId, dateKey, final);
     setDirty(false);
     setConfirming(false);
-    Alert.alert('Saved', `Attendance for ${prettyDate(dateKey)} has been saved.`);
+    Alert.alert(t('att.saved'), t('att.savedBody', { date: prettyDate(dateKey, locale) }));
   };
 
   const dates = attendance
@@ -177,7 +178,7 @@ export default function AttendanceScreen({ theme, navigation, route }) {
           {subject.name}
         </Text>
         <Text style={{ color: theme.secondary, fontSize: 12, marginBottom: 12 }}>
-          {[subject.code, subject.section && `Sec ${subject.section}`].filter(Boolean).join('  •  ')}
+          {[subject.code, subject.section && t('campus.sectionShort', { value: subject.section })].filter(Boolean).join('  •  ')}
         </Text>
 
         <View style={[styles.dateBar, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -185,8 +186,8 @@ export default function AttendanceScreen({ theme, navigation, route }) {
             <Ionicons name="chevron-back" size={22} color={theme.primary} />
           </TouchableOpacity>
           <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} onPress={() => changeDate(todayKey())}>
-            <Text style={{ color: theme.text, fontWeight: '800' }}>{prettyDate(dateKey)}</Text>
-            {dateKey !== todayKey() && <Text style={{ color: theme.primary, fontSize: 11 }}>Tap to go to today</Text>}
+            <Text style={{ color: theme.text, fontWeight: '800' }}>{prettyDate(dateKey, locale)}</Text>
+            {dateKey !== todayKey() && <Text style={{ color: theme.primary, fontSize: 11 }}>{t('att.goToday')}</Text>}
           </TouchableOpacity>
           <TouchableOpacity onPress={() => !isToday && changeDate(shiftDate(dateKey, 1))} hitSlop={10}>
             <Ionicons name="chevron-forward" size={22} color={isToday ? theme.border : theme.primary} />
@@ -195,15 +196,15 @@ export default function AttendanceScreen({ theme, navigation, route }) {
 
         {saved && (
           <Text style={{ color: theme.secondary, fontSize: 12, marginBottom: 10 }}>
-            Saved register. Changes will update it (edit history is kept).
+            {t('att.savedRegister')}
           </Text>
         )}
 
         <View style={styles.toolRow}>
-          {tool('All present', () => markAll('P'), '#13A88A')}
-          {tool('All absent', () => markAll('A'), '#E5484D')}
-          {tool('Clear', () => markAll(null))}
-          {tool('Previous', () => setHistory(true), theme.primary)}
+          {tool(t('att.allPresent'), () => markAll('P'), '#13A88A')}
+          {tool(t('att.allAbsent'), () => markAll('A'), '#E5484D')}
+          {tool(t('att.clear'), () => markAll(null))}
+          {tool(t('att.previous'), () => setHistory(true), theme.primary)}
         </View>
 
         <View style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -212,7 +213,7 @@ export default function AttendanceScreen({ theme, navigation, route }) {
             style={[styles.searchInput, { color: theme.text }]}
             value={query}
             onChangeText={setQuery}
-            placeholder="Search student..."
+            placeholder={t('att.searchStudent')}
             placeholderTextColor={theme.secondary}
           />
         </View>
@@ -241,13 +242,13 @@ export default function AttendanceScreen({ theme, navigation, route }) {
         {list.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="people-outline" size={48} color={theme.primary} />
-            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>No students yet</Text>
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>{t('campus.noStudents')}</Text>
             <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-              Go back and add students to this subject first.
+              {t('att.addStudentsFirst')}
             </Text>
           </View>
         ) : shown.length === 0 ? (
-          <Text style={{ color: theme.secondary, textAlign: 'center', padding: 20 }}>No matching students.</Text>
+          <Text style={{ color: theme.secondary, textAlign: 'center', padding: 20 }}>{t('att.noMatchingStudents')}</Text>
         ) : (
           shown.map((st) => (
             <View
@@ -271,7 +272,7 @@ export default function AttendanceScreen({ theme, navigation, route }) {
                       ]}
                     >
                       <Text style={{ color: on ? '#FFFFFF' : theme.text, fontWeight: '700', fontSize: 12 }}>
-                        {label}
+                        {t(label)}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -289,44 +290,44 @@ export default function AttendanceScreen({ theme, navigation, route }) {
         ]}
       >
         <Text style={{ color: theme.secondary, fontSize: 12, flex: 1 }}>
-          P {present}  •  A {absent}  •  L {late}  •  Unmarked {unmarked}
+          P {present}  •  A {absent}  •  L {late}  •  {t('att.unmarked')} {unmarked}
         </Text>
         <TouchableOpacity
           style={[styles.saveButton, { backgroundColor: theme.primary, opacity: dirty || !saved ? 1 : 0.6 }]}
           onPress={review}
         >
-          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{saved ? 'Update' : 'Review & Save'}</Text>
+          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{saved ? t('att.update') : t('att.reviewSave')}</Text>
         </TouchableOpacity>
       </View>
 
       <Modal visible={confirming} transparent animationType="fade" onRequestClose={() => setConfirming(false)}>
         <View style={styles.overlay}>
           <View style={[styles.dialog, { backgroundColor: theme.surface }]}>
-            <Text style={{ color: theme.text, fontSize: 18, fontWeight: '800' }}>Confirm attendance</Text>
+            <Text style={{ color: theme.text, fontSize: 18, fontWeight: '800' }}>{t('att.confirmTitle')}</Text>
             <Text style={{ color: theme.secondary, marginTop: 4, marginBottom: 14 }}>
-              {subject.name}  •  {prettyDate(dateKey)}
+              {subject.name}  •  {prettyDate(dateKey, locale)}
             </Text>
             <View style={styles.statGrid}>
-              {statBox('Total', list.length, theme.text)}
-              {statBox('Present', present, '#13A88A')}
-              {statBox('Absent', absent, '#E5484D')}
-              {statBox('Late', late, '#E69B37')}
+              {statBox(t('att.total'), list.length, theme.text)}
+              {statBox(t('att.status.P'), present, '#13A88A')}
+              {statBox(t('att.status.A'), absent, '#E5484D')}
+              {statBox(t('att.status.L'), late, '#E69B37')}
             </View>
             <Text style={{ color: theme.text, fontWeight: '700', marginVertical: 12 }}>
-              Present rate: {percent}%
+              {t('att.presentRate', { percent })}
             </Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <TouchableOpacity
                 style={[styles.dialogButton, { borderColor: theme.border }]}
                 onPress={() => setConfirming(false)}
               >
-                <Text style={{ color: theme.text, fontWeight: '700' }}>Back</Text>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>{t('back')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.dialogButton, { backgroundColor: theme.primary, borderColor: theme.primary }]}
                 onPress={confirmSave}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Confirm & Save</Text>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('att.confirmSave')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -337,12 +338,12 @@ export default function AttendanceScreen({ theme, navigation, route }) {
         <View style={styles.overlay}>
           <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
             <Text style={{ color: theme.text, fontSize: 18, fontWeight: '800', marginBottom: 12 }}>
-              Previous attendance
+              {t('att.previousAttendance')}
             </Text>
             <ScrollView style={{ maxHeight: 380 }}>
               {dates.length === 0 ? (
                 <Text style={{ color: theme.secondary, paddingVertical: 20, textAlign: 'center' }}>
-                  No saved attendance yet.
+                  {t('att.noSavedAttendance')}
                 </Text>
               ) : (
                 dates.map((a) => {
@@ -357,7 +358,7 @@ export default function AttendanceScreen({ theme, navigation, route }) {
                         changeDate(a.date);
                       }}
                     >
-                      <Text style={{ color: theme.text, fontWeight: '700', flex: 1 }}>{prettyDate(a.date)}</Text>
+                      <Text style={{ color: theme.text, fontWeight: '700', flex: 1 }}>{prettyDate(a.date, locale)}</Text>
                       <Text style={{ color: theme.secondary, fontSize: 12 }}>
                         P {c('P')}  A {c('A')}  L {c('L')}
                       </Text>
@@ -370,7 +371,7 @@ export default function AttendanceScreen({ theme, navigation, route }) {
               style={[styles.dialogButton, { borderColor: theme.border, marginTop: 12 }]}
               onPress={() => setHistory(false)}
             >
-              <Text style={{ color: theme.text, fontWeight: '700' }}>Close</Text>
+              <Text style={{ color: theme.text, fontWeight: '700' }}>{t('close')}</Text>
             </TouchableOpacity>
           </View>
         </View>

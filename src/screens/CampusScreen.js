@@ -14,17 +14,18 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCampus, todayKey } from '../services/CampusContext';
+import { useLanguage } from '../services/LanguageContext';
 
 const FIELDS = [
-  ['name', 'Subject name *', 'e.g. Programming Fundamentals'],
-  ['code', 'Subject code *', 'e.g. CS101'],
-  ['department', 'Department', 'e.g. Computer Science'],
-  ['semester', 'Semester', 'e.g. 1st'],
-  ['section', 'Section', 'e.g. A'],
-  ['timing', 'Class timing', 'e.g. Mon 9:00 - 10:30'],
-  ['room', 'Classroom', 'e.g. Room 12'],
-  ['teacher', 'Teacher name', ''],
-  ['session', 'Academic session', 'e.g. Fall 2026'],
+  ['name', 'campus.field.name', 'campus.placeholder.name'],
+  ['code', 'campus.field.code', 'campus.placeholder.code'],
+  ['department', 'campus.field.department', 'campus.placeholder.department'],
+  ['semester', 'campus.field.semester', 'campus.placeholder.semester'],
+  ['section', 'campus.field.section', 'campus.placeholder.section'],
+  ['timing', 'campus.field.timing', 'campus.placeholder.timing'],
+  ['room', 'campus.field.room', 'campus.placeholder.room'],
+  ['teacher', 'campus.field.teacher', ''],
+  ['session', 'campus.field.session', 'campus.placeholder.session'],
 ];
 
 const EMPTY_FORM = {
@@ -34,6 +35,7 @@ const EMPTY_FORM = {
 
 export default function CampusScreen({ theme, navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { subjects, students, attendance, createSubject, updateSubject, deleteSubject, studentsOf } =
     useCampus();
   const [form, setForm] = useState(null);
@@ -56,7 +58,7 @@ export default function CampusScreen({ theme, navigation }) {
     const name = form.name.trim();
     const code = form.code.trim();
     if (!name || !code) {
-      Alert.alert('Required', 'Please enter the subject name and code.');
+      Alert.alert(t('required'), t('campus.subjectRequired'));
       return;
     }
     if (editId) {
@@ -67,7 +69,7 @@ export default function CampusScreen({ theme, navigation }) {
           s.section.toLowerCase() === form.section.trim().toLowerCase()
       );
       if (clash) {
-        Alert.alert('Already exists', 'Another subject has this code and section.');
+        Alert.alert(t('campus.alreadyExists'), t('campus.subjectDuplicate'));
         return;
       }
       const patch = {};
@@ -78,7 +80,7 @@ export default function CampusScreen({ theme, navigation }) {
     } else {
       const result = createSubject(form);
       if (!result.ok) {
-        Alert.alert('Could not save', result.error);
+        Alert.alert(t('campus.saveFailed'), t('campus.errorDetail', { error: result.error }));
         return;
       }
     }
@@ -87,19 +89,19 @@ export default function CampusScreen({ theme, navigation }) {
 
   const confirmDelete = (subject) =>
     Alert.alert(
-      'Delete subject?',
-      `"${subject.name}" and its attendance records will be deleted. Students are kept. This cannot be undone.`,
+      t('campus.deleteSubjectTitle'),
+      t('campus.deleteSubjectBody', { name: subject.name }),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => deleteSubject(subject.id) },
+        { text: t('cancel'), style: 'cancel' },
+        { text: t('delete'), style: 'destructive', onPress: () => deleteSubject(subject.id) },
       ]
     );
 
   const showMenu = (subject) =>
     Alert.alert(subject.name, undefined, [
-      { text: 'Edit', onPress: () => openEdit(subject) },
-      { text: 'Delete', style: 'destructive', onPress: () => confirmDelete(subject) },
-      { text: 'Cancel', style: 'cancel' },
+      { text: t('edit'), onPress: () => openEdit(subject) },
+      { text: t('delete'), style: 'destructive', onPress: () => confirmDelete(subject) },
+      { text: t('cancel'), style: 'cancel' },
     ]);
 
   const open = (subject) => {
@@ -107,7 +109,7 @@ export default function CampusScreen({ theme, navigation }) {
     if (names.includes('SubjectDetail')) {
       navigation.navigate('SubjectDetail', { subjectId: subject.id });
     } else {
-      Alert.alert('Coming next', 'The subject dashboard will be added in the next step.');
+      Alert.alert(t('campus.comingSoon'), t('campus.dashboardSoon'));
     }
   };
 
@@ -130,25 +132,25 @@ export default function CampusScreen({ theme, navigation }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.statRow}>
-          {stat('Subjects', subjects.length)}
-          {stat('Students', students.length)}
-          {stat('Marked today', markedToday)}
+          {stat(t('campus.subjects'), subjects.length)}
+          {stat(t('campus.students'), students.length)}
+          {stat(t('campus.markedToday'), markedToday)}
         </View>
 
-        <Text style={[styles.section, { color: theme.secondary }]}>MY SUBJECTS</Text>
+        <Text style={[styles.section, { color: theme.secondary }]}>{t('campus.mySubjects')}</Text>
 
         {subjects.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="school-outline" size={52} color={theme.primary} />
-            <Text style={[styles.emptyTitle, { color: theme.text }]}>No subjects yet</Text>
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>{t('campus.noSubjects')}</Text>
             <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-              Create your first subject, then add students and take attendance.
+              {t('campus.noSubjectsBody')}
             </Text>
           </View>
         ) : (
           subjects.map((subject) => {
             const count = studentsOf(subject.id).length;
-            const details = [subject.code, subject.semester && `Sem ${subject.semester}`, subject.section && `Sec ${subject.section}`]
+            const details = [subject.code, subject.semester && t('campus.semesterShort', { value: subject.semester }), subject.section && t('campus.sectionShort', { value: subject.section })]
               .filter(Boolean)
               .join('  •  ');
             return (
@@ -169,7 +171,7 @@ export default function CampusScreen({ theme, navigation }) {
                     {details}
                   </Text>
                   <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 3 }}>
-                    {count} {count === 1 ? 'student' : 'students'}
+                    {t('campus.studentCount', { count })}
                     {subject.timing ? `  •  ${subject.timing}` : ''}
                   </Text>
                 </View>
@@ -188,7 +190,7 @@ export default function CampusScreen({ theme, navigation }) {
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 14 }]}>
         <TouchableOpacity style={[styles.addButton, { backgroundColor: theme.primary }]} onPress={openNew}>
           <Ionicons name="add" size={22} color="#FFFFFF" />
-          <Text style={styles.addText}>New subject</Text>
+          <Text style={styles.addText}>{t('campus.newSubject')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -196,18 +198,18 @@ export default function CampusScreen({ theme, navigation }) {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.overlay}>
           <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
             <Text style={[styles.sheetTitle, { color: theme.text }]}>
-              {editId ? 'Edit subject' : 'New subject'}
+              {editId ? t('campus.editSubject') : t('campus.newSubject')}
             </Text>
             <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 420 }}>
               {form &&
-                FIELDS.map(([key, label, placeholder]) => (
+                FIELDS.map(([key, labelKey, placeholderKey]) => (
                   <View key={key}>
-                    <Text style={[styles.label, { color: theme.secondary }]}>{label}</Text>
+                    <Text style={[styles.label, { color: theme.secondary }]}>{t(labelKey)}</Text>
                     <TextInput
                       style={inputStyle}
                       value={form[key]}
                       onChangeText={(v) => setForm({ ...form, [key]: v })}
-                      placeholder={placeholder}
+                      placeholder={placeholderKey ? t(placeholderKey) : ''}
                       placeholderTextColor={theme.secondary}
                       maxLength={60}
                     />
@@ -219,13 +221,13 @@ export default function CampusScreen({ theme, navigation }) {
                 style={[styles.sheetButton, { borderColor: theme.border }]}
                 onPress={() => setForm(null)}
               >
-                <Text style={{ color: theme.text, fontWeight: '700' }}>Cancel</Text>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>{t('cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.sheetButton, { backgroundColor: theme.primary, borderColor: theme.primary }]}
                 onPress={save}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Save</Text>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('save')}</Text>
               </TouchableOpacity>
             </View>
           </View>

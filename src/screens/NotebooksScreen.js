@@ -14,9 +14,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNotebooks, NOTEBOOK_COLORS } from '../services/NotebookContext';
+import { useLanguage } from '../services/LanguageContext';
 
 export default function NotebooksScreen({ theme, navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { notebooks, notes, createNotebook, updateNotebook, deleteNotebook } = useNotebooks();
   const [editor, setEditor] = useState(null);
 
@@ -28,7 +30,7 @@ export default function NotebooksScreen({ theme, navigation }) {
 
   const save = () => {
     if (!editor.name.trim()) {
-      Alert.alert('Name required', 'Please enter a notebook name.');
+      Alert.alert(t('notebook.nameRequired'), t('notebook.nameRequiredBody'));
       return;
     }
     if (editor.id) {
@@ -45,20 +47,20 @@ export default function NotebooksScreen({ theme, navigation }) {
 
   const confirmDelete = (nb) => {
     Alert.alert(
-      'Delete notebook?',
-      `"${nb.name}" and all its notes will be deleted. This cannot be undone.`,
+      t('notebook.deleteTitle'),
+      t('notebook.deleteBody', { name: nb.name }),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => deleteNotebook(nb.id) },
+        { text: t('cancel'), style: 'cancel' },
+        { text: t('delete'), style: 'destructive', onPress: () => deleteNotebook(nb.id) },
       ]
     );
   };
 
   const showMenu = (nb) => {
     Alert.alert(nb.name, undefined, [
-      { text: 'Rename / edit', onPress: () => openEdit(nb) },
-      { text: 'Delete', style: 'destructive', onPress: () => confirmDelete(nb) },
-      { text: 'Cancel', style: 'cancel' },
+      { text: t('notebook.renameEdit'), onPress: () => openEdit(nb) },
+      { text: t('delete'), style: 'destructive', onPress: () => confirmDelete(nb) },
+      { text: t('cancel'), style: 'cancel' },
     ]);
   };
 
@@ -67,7 +69,7 @@ export default function NotebooksScreen({ theme, navigation }) {
     if (names.includes('NotebookNotes')) {
       navigation.navigate('NotebookNotes', { notebookId: nb.id });
     } else {
-      Alert.alert('Coming next', 'The notes screen will be added in the next step.');
+      Alert.alert(t('campus.comingSoon'), t('notebook.notesSoon'));
     }
   };
 
@@ -85,9 +87,9 @@ export default function NotebooksScreen({ theme, navigation }) {
         {notebooks.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="book-outline" size={52} color={theme.primary} />
-            <Text style={[styles.emptyTitle, { color: theme.text }]}>No notebooks yet</Text>
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>{t('notebook.emptyTitle')}</Text>
             <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-              Create your first notebook for study notes, ideas or a diary.
+              {t('notebook.emptyBody')}
             </Text>
           </View>
         ) : (
@@ -113,7 +115,7 @@ export default function NotebooksScreen({ theme, navigation }) {
                     </Text>
                   ) : null}
                   <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 3 }}>
-                    {count} {count === 1 ? 'note' : 'notes'}
+                    {t('notebook.noteCount', { count })}
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -131,7 +133,7 @@ export default function NotebooksScreen({ theme, navigation }) {
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 14 }]}>
         <TouchableOpacity style={[styles.addButton, { backgroundColor: theme.primary }]} onPress={openNew}>
           <Ionicons name="add" size={22} color="#FFFFFF" />
-          <Text style={styles.addText}>New notebook</Text>
+          <Text style={styles.addText}>{t('notebook.new')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -142,30 +144,30 @@ export default function NotebooksScreen({ theme, navigation }) {
         >
           <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
             <Text style={[styles.sheetTitle, { color: theme.text }]}>
-              {editor && editor.id ? 'Edit notebook' : 'New notebook'}
+              {editor && editor.id ? t('notebook.edit') : t('notebook.new')}
             </Text>
 
-            <Text style={[styles.label, { color: theme.secondary }]}>Name</Text>
+            <Text style={[styles.label, { color: theme.secondary }]}>{t('notebook.name')}</Text>
             <TextInput
               style={inputStyle}
               value={editor ? editor.name : ''}
               onChangeText={(v) => setEditor({ ...editor, name: v })}
-              placeholder="e.g. University Notes"
+              placeholder={t('notebook.namePlaceholder')}
               placeholderTextColor={theme.secondary}
               maxLength={40}
             />
 
-            <Text style={[styles.label, { color: theme.secondary }]}>Description (optional)</Text>
+            <Text style={[styles.label, { color: theme.secondary }]}>{t('notebook.description')}</Text>
             <TextInput
               style={inputStyle}
               value={editor ? editor.description : ''}
               onChangeText={(v) => setEditor({ ...editor, description: v })}
-              placeholder="What is this notebook for?"
+              placeholder={t('notebook.descriptionPlaceholder')}
               placeholderTextColor={theme.secondary}
               maxLength={80}
             />
 
-            <Text style={[styles.label, { color: theme.secondary }]}>Color</Text>
+            <Text style={[styles.label, { color: theme.secondary }]}>{t('notebook.color')}</Text>
             <View style={styles.colors}>
               {NOTEBOOK_COLORS.map((c) => (
                 <TouchableOpacity
@@ -187,13 +189,13 @@ export default function NotebooksScreen({ theme, navigation }) {
                 style={[styles.sheetButton, { borderColor: theme.border }]}
                 onPress={() => setEditor(null)}
               >
-                <Text style={{ color: theme.text, fontWeight: '700' }}>Cancel</Text>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>{t('cancel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.sheetButton, { backgroundColor: theme.primary, borderColor: theme.primary }]}
                 onPress={save}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Save</Text>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('save')}</Text>
               </TouchableOpacity>
             </View>
           </View>

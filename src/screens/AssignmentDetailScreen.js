@@ -13,17 +13,22 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCampus, todayKey, shiftDate, prettyDate, submissionStatus } from '../services/CampusContext';
+import { useCampus, todayKey, shiftDate, submissionStatus } from '../services/CampusContext';
+import { useLanguage } from '../services/LanguageContext';
 
 const STATUS = {
-  pending: ['Pending', '#8A94A8'],
-  submitted: ['Submitted', '#4777FF'],
-  late: ['Late submission', '#E69B37'],
-  graded: ['Graded', '#13A88A'],
+  pending: ['assignment.status.pending', '#8A94A8'],
+  submitted: ['assignment.status.submitted', '#4777FF'],
+  late: ['assignment.status.late', '#E69B37'],
+  graded: ['assignment.status.graded', '#13A88A'],
 };
+
+const formatDate = (key, locale) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${key}T12:00:00`));
 
 export default function AssignmentDetailScreen({ theme, route }) {
   const insets = useSafeAreaInsets();
+  const { t, lang } = useLanguage();
+  const locale = lang === 'ur' ? 'ur-PK' : lang === 'ar' ? 'ar' : 'en-US';
   const { assignmentId } = route.params;
   const { assignments, studentsOf, submissionFor, saveSubmission } = useCampus();
   const assignment = assignments.find((a) => a.id === assignmentId);
@@ -32,7 +37,7 @@ export default function AssignmentDetailScreen({ theme, route }) {
   if (!assignment) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.secondary }}>This assignment no longer exists.</Text>
+        <Text style={{ color: theme.secondary }}>{t('assignment.missing')}</Text>
       </View>
     );
   }
@@ -63,7 +68,7 @@ export default function AssignmentDetailScreen({ theme, route }) {
     if (edit.marks.trim() !== '') {
       marks = parseFloat(edit.marks);
       if (Number.isNaN(marks) || marks < 0 || marks > assignment.totalMarks) {
-        Alert.alert('Check marks', `Marks must be between 0 and ${assignment.totalMarks}.`);
+        Alert.alert(t('assignment.checkMarks'), t('assignment.marksRange', { total: assignment.totalMarks }));
         return;
       }
     }
@@ -112,7 +117,7 @@ export default function AssignmentDetailScreen({ theme, route }) {
         <View style={[styles.hero, { backgroundColor: theme.primary }]}>
           <Text style={styles.heroTitle}>{assignment.title}</Text>
           <Text style={styles.heroText}>
-            {assignment.totalMarks} marks  •  Due {prettyDate(assignment.deadline)}
+            {t('assignment.dueSummary', { marks: assignment.totalMarks, date: formatDate(assignment.deadline, locale) })}
           </Text>
           {assignment.instructions ? (
             <Text style={[styles.heroText, { marginTop: 8 }]}>{assignment.instructions}</Text>
@@ -121,10 +126,10 @@ export default function AssignmentDetailScreen({ theme, route }) {
 
         <View style={styles.summaryRow}>
           {[
-            ['Pending', count('pending')],
-            ['Submitted', count('submitted') + count('late')],
-            ['Graded', count('graded')],
-            ['Average', average === null ? '-' : average],
+            [t('assignment.status.pending'), count('pending')],
+            [t('assignment.submitted'), count('submitted') + count('late')],
+            [t('assignment.status.graded'), count('graded')],
+            [t('assignment.average'), average === null ? '-' : average],
           ].map(([label, value]) => (
             <View key={label} style={[styles.summary, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <Text style={{ color: theme.text, fontSize: 18, fontWeight: '800' }}>{value}</Text>
@@ -137,12 +142,12 @@ export default function AssignmentDetailScreen({ theme, route }) {
           <View style={styles.empty}>
             <Ionicons name="people-outline" size={44} color={theme.primary} />
             <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-              This subject has no students yet. Add students first.
+              {t('assignment.noStudentsYet')}
             </Text>
           </View>
         ) : (
           rows.map((row) => {
-            const [label, color] = STATUS[row.status];
+            const [labelKey, color] = STATUS[row.status];
             return (
               <TouchableOpacity
                 key={row.student.id}
@@ -157,7 +162,7 @@ export default function AssignmentDetailScreen({ theme, route }) {
                   <Text style={{ color: theme.secondary, fontSize: 12 }}>{row.student.rollNo}</Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={{ color, fontWeight: '800', fontSize: 12 }}>{label}</Text>
+                  <Text style={{ color, fontWeight: '800', fontSize: 12 }}>{t(labelKey)}</Text>
                   {row.status === 'graded' && (
                     <Text style={{ color: theme.text, fontSize: 12, marginTop: 2 }}>
                       {row.sub.marks} / {assignment.totalMarks}
@@ -176,40 +181,40 @@ export default function AssignmentDetailScreen({ theme, route }) {
             {edit && (
               <>
                 <Text style={{ color: theme.text, fontSize: 18, fontWeight: '800' }}>{edit.student.name}</Text>
-                <Text style={{ color: theme.secondary, marginBottom: 14 }}>{edit.student.rollNo}</Text>
+                  <Text style={{ color: theme.secondary, marginBottom: 14 }}>{edit.student.rollNo}</Text>
                 <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 400 }}>
-                  <Text style={[styles.label, { color: theme.secondary }]}>Submission</Text>
+                  <Text style={[styles.label, { color: theme.secondary }]}>{t('assignment.submission')}</Text>
                   <View style={styles.chipRow}>
-                    {chip('Not received', !edit.received, () => setEdit({ ...edit, received: false }))}
-                    {chip('Received', edit.received, () => setEdit({ ...edit, received: true }))}
+                    {chip(t('assignment.notReceived'), !edit.received, () => setEdit({ ...edit, received: false }))}
+                    {chip(t('assignment.received'), edit.received, () => setEdit({ ...edit, received: true }))}
                   </View>
                   {edit.received && (
                     <View style={styles.dateRow}>
                       {stepButton('-1', -1)}
                       <Text style={{ flex: 1, textAlign: 'center', color: theme.text, fontWeight: '800', fontSize: 12 }}>
-                        {prettyDate(edit.receivedOn)}
+                        {formatDate(edit.receivedOn, locale)}
                       </Text>
                       {stepButton('+1', 1)}
                     </View>
                   )}
                   <Text style={[styles.label, { color: theme.secondary }]}>
-                    Marks (out of {assignment.totalMarks})
+                    {t('assignment.marksOutOf', { total: assignment.totalMarks })}
                   </Text>
                   <TextInput
                     style={inputStyle}
                     value={edit.marks}
                     onChangeText={(v) => setEdit({ ...edit, marks: v })}
-                    placeholder="Leave empty if not graded"
+                    placeholder={t('assignment.marksPlaceholder')}
                     placeholderTextColor={theme.secondary}
                     keyboardType="numeric"
                     maxLength={6}
                   />
-                  <Text style={[styles.label, { color: theme.secondary }]}>Feedback</Text>
+                  <Text style={[styles.label, { color: theme.secondary }]}>{t('assignment.feedback')}</Text>
                   <TextInput
                     style={[inputStyle, { height: 90, paddingTop: 12 }]}
                     value={edit.feedback}
                     onChangeText={(v) => setEdit({ ...edit, feedback: v })}
-                    placeholder="Optional comment"
+                    placeholder={t('assignment.feedbackPlaceholder')}
                     placeholderTextColor={theme.secondary}
                     multiline
                     textAlignVertical="top"
@@ -218,13 +223,13 @@ export default function AssignmentDetailScreen({ theme, route }) {
                 </ScrollView>
                 <View style={styles.sheetButtons}>
                   <TouchableOpacity style={[styles.sheetButton, { borderColor: theme.border }]} onPress={() => setEdit(null)}>
-                    <Text style={{ color: theme.text, fontWeight: '700' }}>Cancel</Text>
+                    <Text style={{ color: theme.text, fontWeight: '700' }}>{t('cancel')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.sheetButton, { backgroundColor: theme.primary, borderColor: theme.primary }]}
                     onPress={save}
                   >
-                    <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Save</Text>
+                    <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('save')}</Text>
                   </TouchableOpacity>
                 </View>
               </>

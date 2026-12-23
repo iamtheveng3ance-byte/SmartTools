@@ -4,17 +4,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../services/LanguageContext';
 
 const MODES = [
-  { id: 'upper', name: 'UPPERCASE', fn: (t) => t.toUpperCase() },
-  { id: 'lower', name: 'lowercase', fn: (t) => t.toLowerCase() },
+  { id: 'upper', name: 'UPPERCASE', fn: (value) => value.toUpperCase() },
+  { id: 'lower', name: 'lowercase', fn: (value) => value.toLowerCase() },
   {
     id: 'title',
     name: 'Title Case',
-    fn: (t) => t.toLowerCase().replace(/(^|\s)(\S)/g, (m, space, ch) => space + ch.toUpperCase()),
+    fn: (value) => value.toLowerCase().replace(/(^|\s)(\S)/g, (m, space, ch) => space + ch.toUpperCase()),
   },
   {
     id: 'sentence',
     name: 'Sentence case',
-    fn: (t) => t.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-z])/g, (m, pre, ch) => pre + ch.toUpperCase()),
+    fn: (value) => value.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-z])/g, (m, pre, ch) => pre + ch.toUpperCase()),
   },
 ];
 

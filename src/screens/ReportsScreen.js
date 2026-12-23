@@ -6,16 +6,15 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { useCampus, todayKey } from '../services/CampusContext';
+import { useLanguage } from '../services/LanguageContext';
 
 const PERIODS = [
-  ['week', 'Last 7 days'],
-  ['month', 'This month'],
-  ['all', 'All time'],
+  ['week', 'reports.period.week'],
+  ['month', 'reports.period.month'],
+  ['all', 'reports.period.all'],
 ];
-const STATUS_NAME = { P: 'Present', A: 'Absent', L: 'Late' };
+const STATUS_NAME = { P: 'att.status.P', A: 'att.status.A', L: 'att.status.L' };
 const STATUS_COLOR = { P: '#13A88A', A: '#E5484D', L: '#E69B37' };
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const parseKey = (key) => {
   const [y, m, d] = key.split('-').map(Number);
@@ -27,13 +26,13 @@ const shiftDate = (key, days) => {
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
-const prettyDate = (key) => {
+const prettyDate = (key, locale) => {
   const d = parseKey(key);
-  return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(d);
 };
-const shortDate = (key) => {
+const shortDate = (key, locale) => {
   const d = parseKey(key);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(d);
 };
 const escapeHtml = (text) =>
   String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -42,6 +41,8 @@ const colorFor = (percent) => (percent >= 75 ? '#13A88A' : percent >= 60 ? '#E69
 
 export default function ReportsScreen({ theme, route }) {
   const insets = useSafeAreaInsets();
+  const { t, lang } = useLanguage();
+  const locale = lang === 'ur' ? 'ur-PK' : lang === 'ar' ? 'ar' : 'en-US';
   const { subjectId } = route.params;
   const { subjects, attendance, studentsOf } = useCampus();
   const subject = subjects.find((s) => s.id === subjectId);
@@ -52,7 +53,7 @@ export default function ReportsScreen({ theme, route }) {
   if (!subject) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.secondary }}>This subject no longer exists.</Text>
+        <Text style={{ color: theme.secondary }}>{t('campus.subjectMissing')}</Text>
       </View>
     );
   }
@@ -63,7 +64,7 @@ export default function ReportsScreen({ theme, route }) {
     if (period === 'month') return date.slice(0, 7) === today.slice(0, 7);
     return true;
   };
-  const periodName = PERIODS.find((p) => p[0] === period)[1];
+  const periodName = t(PERIODS.find((p) => p[0] === period)[1]);
 
   const sessions = attendance
     .filter((a) => a.subjectId === subjectId && inRange(a.date))
@@ -100,18 +101,18 @@ export default function ReportsScreen({ theme, route }) {
     if (await Sharing.isAvailableAsync()) {
       await Sharing.shareAsync(file.uri, { mimeType });
     } else {
-      Alert.alert('Saved', 'Sharing is not available on this device.');
+      Alert.alert(t('reports.saved'), t('reports.sharingUnavailable'));
     }
   };
 
   const exportCsv = async () => {
     if (rows.length === 0) {
-      Alert.alert('Nothing to export', 'Add students first.');
+      Alert.alert(t('reports.nothingToExport'), t('att.addStudentsFirst'));
       return;
     }
     setBusy(true);
     try {
-      const lines = [['Name', 'Roll No', 'Total', 'Present', 'Absent', 'Late', 'Percent'].map(csvCell).join(',')];
+      const lines = [[t('campus.student.name'), t('campus.student.roll'), t('att.total'), t('att.status.P'), t('att.status.A'), t('att.status.L'), t('reports.percent')].map(csvCell).join(',')];
       rows.forEach((r) =>
         lines.push(
           [r.student.name, r.student.rollNo, r.total, r.present, r.absent, r.late, r.percent].map(csvCell).join(',')
@@ -122,7 +123,7 @@ export default function ReportsScreen({ theme, route }) {
       file.write('\uFEFF' + lines.join('\n'));
       await shareFile(file, 'text/csv');
     } catch (error) {
-      Alert.alert('Could not export', String((error && error.message) || error));
+      Alert.alert(t('reports.exportFailed'), t('campus.errorDetail', { error: String((error && error.message) || error) }));
     } finally {
       setBusy(false);
     }
@@ -130,7 +131,7 @@ export default function ReportsScreen({ theme, route }) {
 
   const exportPdf = async () => {
     if (rows.length === 0) {
-      Alert.alert('Nothing to export', 'Add students first.');
+      Alert.alert(t('reports.nothingToExport'), t('att.addStudentsFirst'));
       return;
     }
     setBusy(true);
@@ -147,18 +148,18 @@ export default function ReportsScreen({ theme, route }) {
         table{width:100%;border-collapse:collapse;margin-top:16px;font-size:12px}
         th,td{border:1px solid #ccc;padding:6px;text-align:left} th{background:#eef1f8}
       </style></head><body>
-        <h1>Attendance report</h1>
-        <p>${escapeHtml(subject.name)} (${escapeHtml(subject.code)}) ${subject.section ? 'Section ' + escapeHtml(subject.section) : ''}</p>
-        <p>Period: ${periodName}  |  Classes held: ${sessions.length}  |  Class average: ${average}%</p>
-        <table><tr><th>#</th><th>Name</th><th>Roll No</th><th>Total</th><th>P</th><th>A</th><th>L</th><th>%</th></tr>${body}</table>
-        <p style="margin-top:14px">Generated on ${prettyDate(today)}</p>
+        <h1>${t('reports.pdfTitle')}</h1>
+        <p>${escapeHtml(subject.name)} (${escapeHtml(subject.code)}) ${subject.section ? escapeHtml(t('campus.sectionShort', { value: subject.section })) : ''}</p>
+        <p>${t('reports.pdfSummary', { period: periodName, count: sessions.length, average })}</p>
+        <table><tr><th>#</th><th>${t('campus.student.name')}</th><th>${t('campus.student.roll')}</th><th>${t('att.total')}</th><th>P</th><th>A</th><th>L</th><th>%</th></tr>${body}</table>
+        <p style="margin-top:14px">${t('reports.generatedOn', { date: prettyDate(today, locale) })}</p>
       </body></html>`;
       const { uri } = await Print.printToFileAsync({ html });
       const file = new File(Paths.document, `attendance-${subject.code}-${Date.now()}.pdf`);
       await new File(uri).copy(file);
       await shareFile(file, 'application/pdf');
     } catch (error) {
-      Alert.alert('Could not export', String((error && error.message) || error));
+      Alert.alert(t('reports.exportFailed'), t('campus.errorDetail', { error: String((error && error.message) || error) }));
     } finally {
       setBusy(false);
     }
@@ -186,11 +187,11 @@ export default function ReportsScreen({ theme, route }) {
           {subject.name}
         </Text>
         <Text style={{ color: theme.secondary, fontSize: 12, marginBottom: 12 }}>
-          {[subject.code, subject.section && `Sec ${subject.section}`].filter(Boolean).join('  •  ')}
+          {[subject.code, subject.section && t('campus.sectionShort', { value: subject.section })].filter(Boolean).join('  •  ')}
         </Text>
 
         <View style={styles.chipRow}>
-          {PERIODS.map(([id, label]) => {
+          {PERIODS.map(([id, labelKey]) => {
             const active = period === id;
             return (
               <TouchableOpacity
@@ -201,7 +202,7 @@ export default function ReportsScreen({ theme, route }) {
                   { backgroundColor: active ? theme.primary : theme.surface, borderColor: active ? theme.primary : theme.border },
                 ]}
               >
-                <Text style={{ color: active ? '#FFFFFF' : theme.text, fontWeight: '700', fontSize: 12 }}>{label}</Text>
+                <Text style={{ color: active ? '#FFFFFF' : theme.text, fontWeight: '700', fontSize: 12 }}>{t(labelKey)}</Text>
               </TouchableOpacity>
             );
           })}
@@ -209,9 +210,9 @@ export default function ReportsScreen({ theme, route }) {
 
         <View style={styles.summaryRow}>
           {[
-            ['Classes held', sessions.length],
-            ['Students', list.length],
-            ['Class average', `${average}%`],
+            [t('reports.classesHeld'), sessions.length],
+            [t('campus.students'), list.length],
+            [t('reports.classAverage'), `${average}%`],
           ].map(([label, value]) => (
             <View key={label} style={[styles.summary, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <Text style={{ color: theme.text, fontSize: 19, fontWeight: '800' }}>{value}</Text>
@@ -241,12 +242,12 @@ export default function ReportsScreen({ theme, route }) {
 
         {trend.length > 1 && (
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={[styles.cardTitle, { color: theme.secondary }]}>PRESENT RATE PER CLASS</Text>
+            <Text style={[styles.cardTitle, { color: theme.secondary }]}>{t('reports.presentRatePerClass')}</Text>
             <View style={styles.bars}>
-              {trend.map((t) => (
-                <View key={t.date} style={styles.barWrap}>
-                  <View style={[styles.bar, { height: Math.max(4, t.percent * 0.8), backgroundColor: colorFor(t.percent) }]} />
-                  <Text style={{ color: theme.secondary, fontSize: 9, marginTop: 4 }}>{shortDate(t.date)}</Text>
+              {trend.map((trendItem) => (
+                <View key={trendItem.date} style={styles.barWrap}>
+                  <View style={[styles.bar, { height: Math.max(4, trendItem.percent * 0.8), backgroundColor: colorFor(trendItem.percent) }]} />
+                  <Text style={{ color: theme.secondary, fontSize: 9, marginTop: 4 }}>{shortDate(trendItem.date, locale)}</Text>
                 </View>
               ))}
             </View>
@@ -255,14 +256,14 @@ export default function ReportsScreen({ theme, route }) {
 
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border, padding: 0 }]}>
           <View style={[styles.tableHead, { borderBottomColor: theme.border }]}>
-            <Text style={{ flex: 1, color: theme.secondary, fontSize: 11, fontWeight: '800' }}>STUDENT</Text>
+            <Text style={{ flex: 1, color: theme.secondary, fontSize: 11, fontWeight: '800' }}>{t('reports.student')}</Text>
             {cell('P', theme.secondary, 34)}
             {cell('A', theme.secondary, 34)}
             {cell('L', theme.secondary, 34)}
             {cell('%', theme.secondary, 54)}
           </View>
           {rows.length === 0 ? (
-            <Text style={{ color: theme.secondary, textAlign: 'center', padding: 24 }}>No students yet.</Text>
+            <Text style={{ color: theme.secondary, textAlign: 'center', padding: 24 }}>{t('campus.noStudents')}</Text>
           ) : (
             rows.map((r) => (
               <TouchableOpacity
@@ -285,7 +286,7 @@ export default function ReportsScreen({ theme, route }) {
           )}
         </View>
         <Text style={{ color: theme.secondary, fontSize: 11, textAlign: 'center' }}>
-          Percent = present classes out of classes marked. Red means below 75%.
+          {t('reports.explainer')}
         </Text>
       </ScrollView>
 
@@ -299,22 +300,22 @@ export default function ReportsScreen({ theme, route }) {
                   {[detail.student.rollNo, detail.student.department].filter(Boolean).join('  •  ')}
                 </Text>
                 <Text style={{ color: theme.text, marginBottom: 12 }}>
-                  Total {detail.total}  •  Present {detail.present}  •  Absent {detail.absent}  •  Late {detail.late}
+                  {t('reports.studentTotals', { total: detail.total, present: detail.present, absent: detail.absent, late: detail.late })}
                   {'\n'}
-                  Attendance: {detail.total ? `${detail.percent}%` : 'no classes marked'}
+                  {t('reports.attendanceLabel', { value: detail.total ? `${detail.percent}%` : t('reports.noClassesMarked') })}
                 </Text>
                 <ScrollView style={{ maxHeight: 300 }}>
                   {detailDates.map((a) => (
                     <View key={a.id} style={[styles.historyRow, { borderColor: theme.border }]}>
-                      <Text style={{ color: theme.text, flex: 1 }}>{prettyDate(a.date)}</Text>
+                      <Text style={{ color: theme.text, flex: 1 }}>{prettyDate(a.date, locale)}</Text>
                       <Text style={{ color: STATUS_COLOR[a.records[detail.student.id]], fontWeight: '800' }}>
-                        {STATUS_NAME[a.records[detail.student.id]]}
+                        {t(STATUS_NAME[a.records[detail.student.id]])}
                       </Text>
                     </View>
                   ))}
                   {detailDates.length === 0 && (
                     <Text style={{ color: theme.secondary, textAlign: 'center', padding: 16 }}>
-                      No attendance in this period.
+                      {t('reports.noAttendancePeriod')}
                     </Text>
                   )}
                 </ScrollView>
@@ -322,7 +323,7 @@ export default function ReportsScreen({ theme, route }) {
                   style={[styles.closeButton, { borderColor: theme.border }]}
                   onPress={() => setDetail(null)}
                 >
-                  <Text style={{ color: theme.text, fontWeight: '700' }}>Close</Text>
+                  <Text style={{ color: theme.text, fontWeight: '700' }}>{t('close')}</Text>
                 </TouchableOpacity>
               </>
             )}

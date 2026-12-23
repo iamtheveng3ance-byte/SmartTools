@@ -128,7 +128,7 @@ export function CampusProvider({ children }) {
         subjectIds: st.subjectIds.filter((sid) => sid !== id),
       })),
       attendance: prev.attendance.filter((a) => a.subjectId !== id),
-      syllabus: prev.syllabus.filter((t) => t.subjectId !== id),
+      syllabus: prev.syllabus.filter((topic) => topic.subjectId !== id),
       assignments: prev.assignments.filter((a) => a.subjectId !== id),
       submissions: prev.submissions.filter((sub) => {
         const owner = prev.assignments.find((a) => a.id === sub.assignmentId);
@@ -228,7 +228,7 @@ export function CampusProvider({ children }) {
   // ---------- Syllabus ----------
   const topicsOf = (subjectId) =>
     syllabus
-      .filter((t) => t.subjectId === subjectId)
+      .filter((topic) => topic.subjectId === subjectId)
       .sort(
         (a, b) =>
           String(a.week).localeCompare(String(b.week), undefined, { numeric: true }) ||
@@ -254,11 +254,11 @@ export function CampusProvider({ children }) {
   const updateTopic = (id, patch) =>
     setData((prev) => ({
       ...prev,
-      syllabus: prev.syllabus.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+      syllabus: prev.syllabus.map((topic) => (topic.id === id ? { ...topic, ...patch } : topic)),
     }));
 
   const deleteTopic = (id) =>
-    setData((prev) => ({ ...prev, syllabus: prev.syllabus.filter((t) => t.id !== id) }));
+    setData((prev) => ({ ...prev, syllabus: prev.syllabus.filter((topic) => topic.id !== id) }));
 
   // ---------- Assignments ----------
   const assignmentsOf = (subjectId) =>

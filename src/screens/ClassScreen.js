@@ -5,8 +5,11 @@ import { submissionStatus, useCampus } from '../services/CampusContext';
 import { get, myUserId, onlineScore, scoreText } from '../services/online';
 import { scoreOf, useQuizzes } from '../services/QuizContext';
 import { supabase } from '../services/supabase';
+import { useLanguage } from '../services/LanguageContext';
 
 export default function ClassScreen({ route, navigation, theme }) {
+  const { t, lang } = useLanguage();
+  const locale = lang === 'ur' ? 'ur-PK' : lang === 'ar' ? 'ar' : 'en-US';
   const { classId } = route.params;
   const campus = useCampus();
   const local = useQuizzes();
@@ -38,7 +41,7 @@ export default function ClassScreen({ route, navigation, theme }) {
       if (success) Alert.alert(success);
       await server.reload();
     } catch (e) {
-      Alert.alert('Nahi ho saka', e.message);
+      Alert.alert(t('classes.actionFailed'), t('campus.errorDetail', { error: e.message }));
     }
     setBusy(false);
   };
@@ -47,13 +50,13 @@ export default function ClassScreen({ route, navigation, theme }) {
   const publishData = () => {
     const id = data.cls.local_subject_id;
     if (!campus.subjects.some((s) => s.id === id)) {
-      return Alert.alert('Yeh subject is phone par nahi', 'Data usi phone se bhejein jis par subject bana tha.');
+      return Alert.alert(t('class.phoneSubjectMissing'), t('class.phoneSubjectMissingBody'));
     }
     const assignments = campus.assignmentsOf(id);
     const content = {
-      syllabus: campus.topicsOf(id).map(({ week, title: t, done }) => ({ week, title: t, done })),
-      assignments: assignments.map(({ title: t, instructions, totalMarks, deadline }) => ({
-        title: t, instructions, totalMarks, deadline,
+      syllabus: campus.topicsOf(id).map(({ week, title: topicTitle, done }) => ({ week, title: topicTitle, done })),
+      assignments: assignments.map(({ title: assignmentTitle, instructions, totalMarks, deadline }) => ({
+        title: assignmentTitle, instructions, totalMarks, deadline,
       })),
     };
     const students = campus.studentsOf(id);
@@ -89,24 +92,24 @@ export default function ClassScreen({ route, navigation, theme }) {
         class_id: classId, data: content, updated_at: new Date().toISOString(),
       }));
       if (rows.length) await get(supabase.from('student_reports').upsert(rows));
-      if (missing.length) Alert.alert('Kuch students reh gaye', `Phone record mein roll number nahi: ${missing.join(', ')}`);
-    }, missing.length ? undefined : `${rows.length} students ka data bhej diya`);
+      if (missing.length) Alert.alert(t('class.studentsMissing'), t('class.missingRolls', { rolls: missing.join(', ') }));
+    }, missing.length ? undefined : t('class.studentsSent', { count: rows.length }));
   };
 
   const publishQuiz = (quiz) => {
-    const questions = quiz.questions.map(({ id, type, text: t, marks, options }) => ({ id, type, text: t, marks, options }));
+    const questions = quiz.questions.map(({ id, type, text: questionText, marks, options }) => ({ id, type, text: questionText, marks, options }));
     const key = Object.fromEntries(
       quiz.questions.filter((q) => q.type === 'mcq' || q.type === 'tf').map((q) => [q.id, q.correct])
     );
     act(() => get(supabase.rpc('publish_quiz', {
       p_class: classId, p_local: quiz.id, p_title: quiz.title, p_questions: questions, p_key: key,
-    })), 'Quiz online ho gayi');
+    })), t('class.quizPublished'));
   };
 
   const removeQuiz = (quiz) =>
-    Alert.alert('Online quiz delete karein?', 'Students ke jawab aur marks bhi delete honge.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => act(() => get(supabase.from('online_quizzes').delete().eq('id', quiz.id))) },
+    Alert.alert(t('class.deleteQuizTitle'), t('class.deleteQuizBody'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('delete'), style: 'destructive', onPress: () => act(() => get(supabase.from('online_quizzes').delete().eq('id', quiz.id))) },
     ]);
 
   if (!data) return <Page theme={theme} server={server} />;
@@ -121,32 +124,32 @@ export default function ClassScreen({ route, navigation, theme }) {
         <Card theme={theme}>
           <Text style={title}>{data.cls.name}</Text>
           <Text style={muted}>
-            {data.content ? `Aakhri baar bheja: ${new Date(data.content.updated_at).toLocaleString()}` : 'Abhi data nahi bheja.'}
+            {data.content ? t('class.lastSent', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(data.content.updated_at)) }) : t('class.noDataSent')}
           </Text>
-          <Text style={muted}>Phone par tabdeeli ke baad dobara bhejein.</Text>
-          <Button theme={theme} label="Attendance aur marks bhejein" onPress={publishData} disabled={busy} />
+          <Text style={muted}>{t('class.resendHint')}</Text>
+          <Button theme={theme} label={t('class.publishAttendance')} onPress={publishData} disabled={busy} />
         </Card>
 
         {data.quizzes.map((q) => (
           <Card key={q.id} theme={theme}>
             <Text style={title}>{q.title}</Text>
             <Text style={muted}>
-              {q.is_open ? 'Khuli hai' : 'Band hai'} · {data.submissions.filter((s) => s.quiz_id === q.id).length} jawab
+              {q.is_open ? t('class.quizOpen') : t('class.quizClosed')} · {t('class.answerCount', { count: data.submissions.filter((s) => s.quiz_id === q.id).length })}
             </Text>
-            <Button theme={theme} label="Jawab aur marking" onPress={() => navigation.navigate('OnlineMarking', { quizId: q.id })} />
+            <Button theme={theme} label={t('class.answersMarking')} onPress={() => navigation.navigate('OnlineMarking', { quizId: q.id })} />
             <Button
-              theme={theme} outline disabled={busy} label={q.is_open ? 'Quiz band karein' : 'Quiz kholein'}
+              theme={theme} outline disabled={busy} label={q.is_open ? t('class.closeQuiz') : t('class.openQuiz')}
               onPress={() => act(() => get(supabase.from('online_quizzes').update({ is_open: !q.is_open }).eq('id', q.id)))}
             />
-            <Button theme={theme} outline disabled={busy} label="Delete" onPress={() => removeQuiz(q)} />
+            <Button theme={theme} outline disabled={busy} label={t('delete')} onPress={() => removeQuiz(q)} />
           </Card>
         ))}
 
         {offline.map((q) => (
           <Card key={q.id} theme={theme}>
             <Text style={title}>{q.title}</Text>
-            <Text style={muted}>Sirf phone par</Text>
-            <Button theme={theme} label="Quiz online karein" onPress={() => publishQuiz(q)} disabled={busy} />
+            <Text style={muted}>{t('class.onlyPhone')}</Text>
+            <Button theme={theme} label={t('class.publishQuiz')} onPress={() => publishQuiz(q)} disabled={busy} />
           </Card>
         ))}
       </Page>
@@ -159,17 +162,17 @@ export default function ClassScreen({ route, navigation, theme }) {
   return (
     <Page theme={theme} server={server}>
       <Card theme={theme}>
-        <Text style={title}>Attendance</Text>
+        <Text style={title}>{t('campus.attendance')}</Text>
         {report ? (
           <>
             <Text style={[styles.title, { color: theme.primary, fontSize: 28 }]}>{report.attendance.percent}%</Text>
             <Text style={text}>
-              Present {report.attendance.present} · Absent {report.attendance.absent} · Late {report.attendance.late} · Total {report.attendance.total}
+              {t('class.attendanceSummary', { present: report.attendance.present, absent: report.attendance.absent, late: report.attendance.late, total: report.attendance.total })}
             </Text>
-            <Text style={muted}>Updated: {new Date(data.content.updated_at).toLocaleString()}</Text>
+            <Text style={muted}>{t('class.updated', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(data.content.updated_at)) })}</Text>
           </>
         ) : (
-          <Text style={muted}>Teacher ne abhi data nahi bheja.</Text>
+          <Text style={muted}>{t('class.teacherNoData')}</Text>
         )}
       </Card>
 
@@ -181,7 +184,7 @@ export default function ClassScreen({ route, navigation, theme }) {
             {sub ? (
               <Text style={text}>{scoreText(onlineScore(q.questions, sub))}</Text>
             ) : (
-              <Button theme={theme} label="Quiz dein" onPress={() => navigation.navigate('OnlineQuiz', { quizId: q.id })} />
+              <Button theme={theme} label={t('class.takeQuiz')} onPress={() => navigation.navigate('OnlineQuiz', { quizId: q.id })} />
             )}
           </Card>
         );
@@ -189,7 +192,7 @@ export default function ClassScreen({ route, navigation, theme }) {
 
       {!!report?.quizzes.length && (
         <Card theme={theme}>
-          <Text style={title}>Class mein li gayi quizzes</Text>
+          <Text style={title}>{t('class.completedQuizzes')}</Text>
           {report.quizzes.map((q, i) => (
             <Text key={i} style={text}>{q.title}: {scoreText(q)}</Text>
           ))}
@@ -198,17 +201,17 @@ export default function ClassScreen({ route, navigation, theme }) {
 
       {!!content?.assignments.length && (
         <Card theme={theme}>
-          <Text style={title}>Assignments</Text>
+          <Text style={title}>{t('campus.assignments')}</Text>
           {content.assignments.map((a, i) => {
             const mine = report?.assignments[i];
             return (
               <View key={i} style={{ marginTop: 8 }}>
                 <Text style={[text, { fontWeight: '600' }]}>{a.title}</Text>
                 {!!a.instructions && <Text style={muted}>{a.instructions}</Text>}
-                <Text style={muted}>Deadline {a.deadline} · {a.totalMarks} marks</Text>
+                <Text style={muted}>{t('class.deadlineMarks', { date: a.deadline, marks: a.totalMarks })}</Text>
                 {mine && (
                   <Text style={{ color: theme.primary, marginTop: 4 }}>
-                    {mine.status}{mine.marks !== null ? ` · ${mine.marks}/${mine.total}` : ''}
+                    {t(`assignment.status.${mine.status}`)}{mine.marks !== null ? ` · ${mine.marks}/${mine.total}` : ''}
                   </Text>
                 )}
                 {!!mine?.feedback && <Text style={muted}>{mine.feedback}</Text>}
@@ -220,9 +223,9 @@ export default function ClassScreen({ route, navigation, theme }) {
 
       {!!content?.syllabus.length && (
         <Card theme={theme}>
-          <Text style={title}>Syllabus</Text>
-          {content.syllabus.map((t, i) => (
-            <Text key={i} style={text}>{t.done ? '✓' : '○'} {t.week ? `Week ${t.week}: ` : ''}{t.title}</Text>
+          <Text style={title}>{t('campus.syllabus')}</Text>
+          {content.syllabus.map((topic, i) => (
+            <Text key={i} style={text}>{topic.done ? '✓' : '○'} {topic.week ? `${t('syllabus.week', { week: topic.week })}: ` : ''}{topic.title}</Text>
           ))}
         </Card>
       )}

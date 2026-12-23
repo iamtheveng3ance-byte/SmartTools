@@ -2,6 +2,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 // Screen samne aate hi server se data lao
 export function useServer(fetcher) {
@@ -26,6 +27,7 @@ export function useServer(fetcher) {
 
 export function Page({ theme, server, children }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   return (
     <ScrollView
       style={{ backgroundColor: theme.background }}
@@ -36,7 +38,7 @@ export function Page({ theme, server, children }) {
     >
       {!!server.error && (
         <Text style={{ color: theme.text, marginBottom: 12 }}>
-          {server.error}. Neeche kheench kar dobara koshish karein.
+          {t('online.loadError', { error: server.error })} {t('online.retryHint')}
         </Text>
       )}
       {children}

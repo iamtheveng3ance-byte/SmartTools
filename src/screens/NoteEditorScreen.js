@@ -3,14 +3,17 @@ import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, Share, Styl
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNotebooks } from '../services/NotebookContext';
+import { useLanguage } from '../services/LanguageContext';
 
-function formatDate(ts) {
+function formatDate(ts, locale) {
   const d = new Date(ts);
-  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(d);
 }
 
 export default function NoteEditorScreen({ theme, navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { t, lang } = useLanguage();
+  const locale = lang === 'ur' ? 'ur-PK' : lang === 'ar' ? 'ar' : 'en-US';
   const { noteId } = route.params;
   const { notes, saving, updateNote, deleteNote } = useNotebooks();
 
@@ -30,16 +33,16 @@ export default function NoteEditorScreen({ theme, navigation, route }) {
   if (!note) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.secondary }}>This note no longer exists.</Text>
+        <Text style={{ color: theme.secondary }}>{t('noteEditor.missing')}</Text>
       </View>
     );
   }
 
   const confirmDelete = () => {
-    Alert.alert('Delete note?', 'This note will be deleted permanently.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('noteEditor.deleteTitle'), t('noteEditor.deleteBody'), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('delete'),
         style: 'destructive',
         onPress: () => {
           deleteNote(note.id);
@@ -85,28 +88,28 @@ export default function NoteEditorScreen({ theme, navigation, route }) {
             icon={note.pinned ? 'pin' : 'pin-outline'}
             color={note.pinned ? theme.primary : undefined}
             onPress={() => updateNote(note.id, { pinned: !note.pinned })}
-            label="Pin"
+            label={t('noteEditor.pin')}
           />
           <Action
             icon={note.favorite ? 'heart' : 'heart-outline'}
             color={note.favorite ? '#E5484D' : undefined}
             onPress={() => updateNote(note.id, { favorite: !note.favorite })}
-            label="Favorite"
+            label={t('noteEditor.favorite')}
           />
           <Action
             icon={note.archived ? 'arrow-undo-outline' : 'archive-outline'}
             onPress={toggleArchive}
-            label="Archive"
+            label={note.archived ? t('noteEditor.unarchive') : t('noteEditor.archive')}
           />
-          <Action icon="share-outline" onPress={share} label="Share" />
-          <Action icon="trash-outline" color="#E5484D" onPress={confirmDelete} label="Delete" />
+          <Action icon="share-outline" onPress={share} label={t('noteEditor.share')} />
+          <Action icon="trash-outline" color="#E5484D" onPress={confirmDelete} label={t('delete')} />
         </View>
 
         <TextInput
           style={[styles.titleInput, { color: theme.text }]}
           value={note.title}
           onChangeText={(v) => updateNote(note.id, { title: v })}
-          placeholder="Title"
+          placeholder={t('noteEditor.title')}
           placeholderTextColor={theme.secondary}
           maxLength={120}
         />
@@ -115,7 +118,7 @@ export default function NoteEditorScreen({ theme, navigation, route }) {
           style={[styles.bodyInput, { color: theme.text }]}
           value={note.body}
           onChangeText={(v) => updateNote(note.id, { body: v })}
-          placeholder="Start writing..."
+          placeholder={t('noteEditor.body')}
           placeholderTextColor={theme.secondary}
           multiline
           textAlignVertical="top"
@@ -124,9 +127,9 @@ export default function NoteEditorScreen({ theme, navigation, route }) {
 
       <View style={[styles.statusBar, { backgroundColor: theme.surface, borderTopColor: theme.border, paddingBottom: insets.bottom + 8 }]}>
         <Text style={{ color: saving ? theme.secondary : '#13A88A', fontWeight: '700', fontSize: 12 }}>
-          {saving ? 'Saving...' : 'Saved'}
+          {saving ? t('noteEditor.saving') : t('noteEditor.saved')}
         </Text>
-        <Text style={{ color: theme.secondary, fontSize: 12 }}>Last edited {formatDate(note.updatedAt)}</Text>
+        <Text style={{ color: theme.secondary, fontSize: 12 }}>{t('noteEditor.lastEdited', { date: formatDate(note.updatedAt, locale) })}</Text>
       </View>
     </View>
   );

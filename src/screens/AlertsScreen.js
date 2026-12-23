@@ -6,9 +6,10 @@ import { LOW, teacherAlerts } from '../services/insights';
 import { get } from '../services/online';
 import { scoreOf, useQuizzes } from '../services/QuizContext';
 import { supabase } from '../services/supabase';
+import { useLanguage } from '../services/LanguageContext';
 
 // Login ho to online alerts, warna sirf phone wale
-async function onlineAlerts() {
+async function onlineAlerts(t) {
   if (!supabase) return [];
   const { data: auth } = await supabase.auth.getSession();
   const userId = auth.session?.user.id;
@@ -30,34 +31,35 @@ async function onlineAlerts() {
     const add = (text) => alerts.push({ title: c.name, text });
     if (c.teacher_id === userId) {
       const waiting = enrollments.filter((e) => e.class_id === c.id && e.status === 'pending').length;
-      if (waiting) add(`${waiting} student approval ka intezar kar rahe hain`);
+      if (waiting) add(t('alerts.approvals', { count: waiting }));
       return;
     }
     quizzes
       .filter((q) => q.class_id === c.id && q.is_open && !submissions.some((s) => s.quiz_id === q.id))
-      .forEach((q) => add(`Nayi quiz: ${q.title}`));
+      .forEach((q) => add(t('alerts.newQuiz', { title: q.title })));
     contents
       .find((x) => x.class_id === c.id)
       ?.data.assignments?.filter((a) => a.deadline >= today && a.deadline <= soon)
-      .forEach((a) => add(`Assignment "${a.title}" ki deadline ${a.deadline}`));
+      .forEach((a) => add(t('alerts.assignmentDeadline', { title: a.title, date: a.deadline })));
     const attendance = reports.find((x) => x.class_id === c.id)?.data.attendance;
-    if (attendance?.total && attendance.percent < LOW) add(`Aap ki attendance ${attendance.percent}% hai`);
+    if (attendance?.total && attendance.percent < LOW) add(t('alerts.attendance', { percent: attendance.percent }));
   });
   return alerts;
 }
 
 export default function AlertsScreen({ theme }) {
+  const { t } = useLanguage();
   const campus = useCampus();
   const quizData = useQuizzes();
-  const server = useServer(useCallback(() => onlineAlerts(), []));
+  const server = useServer(useCallback(() => onlineAlerts(t), [t]));
   const today = todayKey();
-  const local = teacherAlerts(campus, quizData, scoreOf, today, shiftDate(today, 3));
+  const local = teacherAlerts(campus, quizData, scoreOf, today, shiftDate(today, 3), t);
   const all = [...(server.data || []), ...local];
 
   return (
     <Page theme={theme} server={server}>
       {!server.loading && all.length === 0 && (
-        <Text style={{ color: theme.secondary, textAlign: 'center', marginTop: 24 }}>Koi nayi alert nahi.</Text>
+        <Text style={{ color: theme.secondary, textAlign: 'center', marginTop: 24 }}>{t('alerts.empty')}</Text>
       )}
       {all.map((a, i) => (
         <Card key={i} theme={theme}>

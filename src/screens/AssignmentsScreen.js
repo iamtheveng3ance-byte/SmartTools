@@ -13,10 +13,15 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useCampus, todayKey, shiftDate, prettyDate, submissionStatus } from '../services/CampusContext';
+import { useCampus, todayKey, shiftDate, submissionStatus } from '../services/CampusContext';
+import { useLanguage } from '../services/LanguageContext';
+
+const formatDate = (key, locale) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${key}T12:00:00`));
 
 export default function AssignmentsScreen({ theme, navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { t, lang } = useLanguage();
+  const locale = lang === 'ur' ? 'ur-PK' : lang === 'ar' ? 'ar' : 'en-US';
   const { subjectId } = route.params;
   const { subjects, studentsOf, assignmentsOf, submissionFor, createAssignment, updateAssignment, deleteAssignment } = useCampus();
   const subject = subjects.find((s) => s.id === subjectId);
@@ -26,7 +31,7 @@ export default function AssignmentsScreen({ theme, navigation, route }) {
   if (!subject) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.secondary }}>This subject no longer exists.</Text>
+        <Text style={{ color: theme.secondary }}>{t('campus.subjectMissing')}</Text>
       </View>
     );
   }
@@ -49,7 +54,7 @@ export default function AssignmentsScreen({ theme, navigation, route }) {
     if (editId) {
       const marks = parseFloat(form.totalMarks);
       if (!form.title.trim() || !(marks > 0)) {
-        Alert.alert('Check details', 'Enter a title and total marks above 0.');
+        Alert.alert(t('assign.checkDetails'), t('assign.titleMarksRequired'));
         return;
       }
       updateAssignment(editId, {
@@ -61,7 +66,7 @@ export default function AssignmentsScreen({ theme, navigation, route }) {
     } else {
       const result = createAssignment(subjectId, form);
       if (!result.ok) {
-        Alert.alert('Could not save', result.error);
+        Alert.alert(t('campus.saveFailed'), t('campus.errorDetail', { error: result.error }));
         return;
       }
     }
@@ -94,15 +99,15 @@ export default function AssignmentsScreen({ theme, navigation, route }) {
           {subject.name}
         </Text>
         <Text style={{ color: theme.secondary, fontSize: 12, marginBottom: 14 }}>
-          {[subject.code, subject.section && `Sec ${subject.section}`].filter(Boolean).join('  •  ')}
+          {[subject.code, subject.section && t('campus.sectionShort', { value: subject.section })].filter(Boolean).join('  •  ')}
         </Text>
 
         {list.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="create-outline" size={48} color={theme.primary} />
-            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>No assignments yet</Text>
+            <Text style={{ color: theme.text, fontWeight: '800', fontSize: 17 }}>{t('assign.emptyTitle')}</Text>
             <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-              Create an assignment, then record who submitted and their marks.
+              {t('assign.emptyBody')}
             </Text>
           </View>
         ) : (
@@ -124,11 +129,11 @@ export default function AssignmentsScreen({ theme, navigation, route }) {
                     {a.title}
                   </Text>
                   <Text style={{ color: overdue ? '#E5484D' : theme.secondary, fontSize: 12, marginTop: 3 }}>
-                    Due {prettyDate(a.deadline)}
-                    {overdue ? '  •  Overdue' : ''}
+                    {t('assign.dueDate', { date: formatDate(a.deadline, locale) })}
+                    {overdue ? `  •  ${t('assign.overdue')}` : ''}
                   </Text>
                   <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 3 }}>
-                    {a.totalMarks} marks  •  Received {received}/{students.length}  •  Graded {graded}
+                    {t('assign.summary', { marks: a.totalMarks, received, students: students.length, graded })}
                   </Text>
                 </View>
                 <TouchableOpacity onPress={() => openEdit(a)} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
@@ -143,7 +148,7 @@ export default function AssignmentsScreen({ theme, navigation, route }) {
       <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 14 }]}>
         <TouchableOpacity style={[styles.addButton, { backgroundColor: theme.primary }]} onPress={openNew}>
           <Ionicons name="add" size={22} color="#FFFFFF" />
-          <Text style={styles.addText}>New assignment</Text>
+          <Text style={styles.addText}>{t('assign.new')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -151,47 +156,47 @@ export default function AssignmentsScreen({ theme, navigation, route }) {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.overlay}>
           <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
             <Text style={[styles.sheetTitle, { color: theme.text }]}>
-              {editId ? 'Edit assignment' : 'New assignment'}
+              {editId ? t('assign.edit') : t('assign.new')}
             </Text>
             <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 420 }}>
               {form && (
                 <>
-                  <Text style={[styles.label, { color: theme.secondary }]}>Title *</Text>
+                  <Text style={[styles.label, { color: theme.secondary }]}>{t('assign.title')}</Text>
                   <TextInput
                     style={inputStyle}
                     value={form.title}
                     onChangeText={(v) => setForm({ ...form, title: v })}
-                    placeholder="e.g. Assignment 1: Loops"
+                    placeholder={t('assign.titlePlaceholder')}
                     placeholderTextColor={theme.secondary}
                     maxLength={100}
                   />
-                  <Text style={[styles.label, { color: theme.secondary }]}>Instructions</Text>
+                  <Text style={[styles.label, { color: theme.secondary }]}>{t('assign.instructions')}</Text>
                   <TextInput
                     style={[inputStyle, { height: 100, paddingTop: 12 }]}
                     value={form.instructions}
                     onChangeText={(v) => setForm({ ...form, instructions: v })}
-                    placeholder="What students need to do"
+                    placeholder={t('assign.instructionsPlaceholder')}
                     placeholderTextColor={theme.secondary}
                     multiline
                     textAlignVertical="top"
                     maxLength={1000}
                   />
-                  <Text style={[styles.label, { color: theme.secondary }]}>Total marks *</Text>
+                  <Text style={[styles.label, { color: theme.secondary }]}>{t('assign.totalMarks')}</Text>
                   <TextInput
                     style={inputStyle}
                     value={form.totalMarks}
                     onChangeText={(v) => setForm({ ...form, totalMarks: v })}
-                    placeholder="e.g. 20"
+                    placeholder={t('assign.marksPlaceholder')}
                     placeholderTextColor={theme.secondary}
                     keyboardType="numeric"
                     maxLength={5}
                   />
-                  <Text style={[styles.label, { color: theme.secondary }]}>Submission deadline</Text>
+                  <Text style={[styles.label, { color: theme.secondary }]}>{t('assign.deadline')}</Text>
                   <View style={styles.dateRow}>
                     {stepButton('-7', -7)}
                     {stepButton('-1', -1)}
                     <Text style={{ flex: 1, textAlign: 'center', color: theme.text, fontWeight: '800', fontSize: 12 }}>
-                      {prettyDate(form.deadline)}
+                      {formatDate(form.deadline, locale)}
                     </Text>
                     {stepButton('+1', 1)}
                     {stepButton('+7', 7)}
@@ -201,17 +206,17 @@ export default function AssignmentsScreen({ theme, navigation, route }) {
             </ScrollView>
             <View style={styles.sheetButtons}>
               <TouchableOpacity style={[styles.sheetButton, { borderColor: theme.border }]} onPress={() => setForm(null)}>
-                <Text style={{ color: theme.text, fontWeight: '700' }}>Cancel</Text>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>{t('cancel')}</Text>
               </TouchableOpacity>
               {editId && (
                 <TouchableOpacity
                   style={[styles.sheetButton, { borderColor: '#E5484D' }]}
                   onPress={() => {
                     const target = editId;
-                    Alert.alert('Delete assignment?', 'Its submissions and marks will also be deleted.', [
-                      { text: 'Cancel', style: 'cancel' },
+                    Alert.alert(t('assign.deleteTitle'), t('assign.deleteBody'), [
+                      { text: t('cancel'), style: 'cancel' },
                       {
-                        text: 'Delete',
+                        text: t('delete'),
                         style: 'destructive',
                         onPress: () => {
                           setForm(null);
@@ -221,14 +226,14 @@ export default function AssignmentsScreen({ theme, navigation, route }) {
                     ]);
                   }}
                 >
-                  <Text style={{ color: '#E5484D', fontWeight: '700' }}>Delete</Text>
+                  <Text style={{ color: '#E5484D', fontWeight: '700' }}>{t('delete')}</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity
                 style={[styles.sheetButton, { backgroundColor: theme.primary, borderColor: theme.primary }]}
                 onPress={save}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Save</Text>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('save')}</Text>
               </TouchableOpacity>
             </View>
           </View>

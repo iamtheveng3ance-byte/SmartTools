@@ -6,12 +6,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeId, totalMarks, useQuizzes } from '../services/QuizContext';
+import { useLanguage } from '../services/LanguageContext';
 
 const TYPES = [
-  { key: 'mcq', label: 'MCQ' },
-  { key: 'tf', label: 'True/False' },
-  { key: 'short', label: 'Short' },
-  { key: 'long', label: 'Long' },
+  { key: 'mcq', labelKey: 'quiz.type.mcq' },
+  { key: 'tf', labelKey: 'quiz.type.tf' },
+  { key: 'short', labelKey: 'quiz.type.short' },
+  { key: 'long', labelKey: 'quiz.type.long' },
 ];
 
 const blank = () => ({
@@ -21,6 +22,7 @@ const blank = () => ({
 
 export default function QuizEditorScreen({ route, navigation, theme }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const scroll = useRef(null);
   const { quizzes, saveQuestion, deleteQuestion, renameQuiz } = useQuizzes();
   const quiz = quizzes.find((q) => q.id === route.params?.quizId);
@@ -36,22 +38,22 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
   const save = () => {
     const text = form.text.trim();
     const marks = Number(String(form.marks).replace(',', '.'));
-    if (!text) return Alert.alert('Sawal likhein');
-    if (!(marks > 0)) return Alert.alert('Marks 0 se zyada hone chahiye');
+    if (!text) return Alert.alert(t('quiz.questionRequired'));
+    if (!(marks > 0)) return Alert.alert(t('quiz.marksPositive'));
 
     const question = { id: form.id || makeId(), type: form.type, text, marks };
 
     if (form.type === 'mcq') {
       const filled = form.options
-        .map((o, i) => ({ text: o.trim(), i }))
+        .map((optionText, i) => ({ text: optionText.trim(), i }))
         .filter((o) => o.text);
-      if (filled.length < 2) return Alert.alert('Kam az kam 2 options likhein');
+      if (filled.length < 2) return Alert.alert(t('quiz.twoOptions'));
       const correct = filled.findIndex((o) => o.i === form.correct);
-      if (correct < 0) return Alert.alert('Sahi option ke gol nishan par tap karein');
+      if (correct < 0) return Alert.alert(t('quiz.chooseCorrect'));
       question.options = filled.map((o) => o.text);
       question.correct = correct;
     } else if (form.type === 'tf') {
-      if (typeof form.correct !== 'boolean') return Alert.alert('True ya False chunein');
+      if (typeof form.correct !== 'boolean') return Alert.alert(t('quiz.chooseTrueFalse'));
       question.correct = form.correct;
     } else {
       question.answerGuide = form.answerGuide.trim();
@@ -72,10 +74,10 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
   };
 
   const confirmDelete = (q) =>
-    Alert.alert('Sawal delete karein?', q.text, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('quiz.deleteQuestionTitle'), t('quiz.deleteQuestionBody', { question: q.text }), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('delete'),
         style: 'destructive',
         onPress: () => {
           deleteQuestion(quiz.id, q.id);
@@ -108,13 +110,15 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
         <TextInput
           style={[input, styles.quizTitle]}
           value={title}
-          onChangeText={(t) => {
-            setTitle(t);
-            if (t.trim()) renameQuiz(quiz.id, t.trim());
+          onChangeText={(value) => {
+            setTitle(value);
+            if (value.trim()) renameQuiz(quiz.id, value.trim());
           }}
+          placeholder={t('quiz.titlePlaceholder')}
+          placeholderTextColor={theme.secondary}
         />
         <Text style={{ color: theme.secondary, marginBottom: 12 }}>
-          {quiz.questions.length} sawal · Total {totalMarks(quiz)} marks
+          {t('quiz.questionMarksSummary', { count: quiz.questions.length, marks: totalMarks(quiz) })}
         </Text>
 
         {quiz.questions.length > 0 && (
@@ -122,22 +126,22 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
             style={[styles.button, { backgroundColor: theme.primary, marginBottom: 12 }]}
             onPress={() => navigation.navigate('QuizResults', { quizId: quiz.id })}
           >
-            <Text style={styles.buttonText}>Attempt aur Results</Text>
+            <Text style={styles.buttonText}>{t('quiz.attemptResults')}</Text>
           </TouchableOpacity>
         )}
 
         <View style={[styles.card, card]}>
           <Text style={[styles.heading, { color: theme.text }]}>
-            {form.id ? 'Sawal edit karein' : 'Naya sawal'}
+            {form.id ? t('quiz.editQuestion') : t('quiz.newQuestion')}
           </Text>
           <View style={styles.wrap}>
-            {TYPES.map((t) =>
-              chip(form.type === t.key, t.label, () => set({ type: t.key, correct: null }), t.key)
+            {TYPES.map((questionType) =>
+              chip(form.type === questionType.key, t(questionType.labelKey), () => set({ type: questionType.key, correct: null }), questionType.key)
             )}
           </View>
           <TextInput
             style={[input, styles.multi]}
-            placeholder="Sawal"
+            placeholder={t('quiz.questionPlaceholder')}
             placeholderTextColor={theme.secondary}
             multiline
             value={form.text}
@@ -156,7 +160,7 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
                 </TouchableOpacity>
                 <TextInput
                   style={[input, styles.optionInput]}
-                  placeholder={`Option ${i + 1}`}
+                  placeholder={t('quiz.optionPlaceholder', { number: i + 1 })}
                   placeholderTextColor={theme.secondary}
                   value={option}
                   onChangeText={(v) =>
@@ -168,15 +172,15 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
 
           {form.type === 'tf' && (
             <View style={styles.wrap}>
-              {chip(form.correct === true, 'True sahi hai', () => set({ correct: true }), 't')}
-              {chip(form.correct === false, 'False sahi hai', () => set({ correct: false }), 'f')}
+              {chip(form.correct === true, t('quiz.trueCorrect'), () => set({ correct: true }), 't')}
+              {chip(form.correct === false, t('quiz.falseCorrect'), () => set({ correct: false }), 'f')}
             </View>
           )}
 
           {(form.type === 'short' || form.type === 'long') && (
             <TextInput
               style={[input, styles.multi]}
-              placeholder="Model jawab (optional, marking mein madad ke liye)"
+              placeholder={t('quiz.answerGuidePlaceholder')}
               placeholderTextColor={theme.secondary}
               multiline
               value={form.answerGuide}
@@ -184,7 +188,7 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
             />
           )}
 
-          <Text style={{ color: theme.secondary, marginBottom: 4 }}>Marks</Text>
+          <Text style={{ color: theme.secondary, marginBottom: 4 }}>{t('quiz.marks')}</Text>
           <TextInput
             style={input}
             keyboardType="decimal-pad"
@@ -192,11 +196,11 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
             onChangeText={(marks) => set({ marks })}
           />
           <TouchableOpacity style={[styles.button, { backgroundColor: theme.primary }]} onPress={save}>
-            <Text style={styles.buttonText}>{form.id ? 'Tabdeeli save karein' : 'Sawal add karein'}</Text>
+            <Text style={styles.buttonText}>{form.id ? t('quiz.saveChanges') : t('quiz.addQuestion')}</Text>
           </TouchableOpacity>
           {form.id && (
             <TouchableOpacity style={styles.cancel} onPress={() => setForm(blank())}>
-              <Text style={{ color: theme.secondary }}>Cancel</Text>
+              <Text style={{ color: theme.secondary }}>{t('cancel')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -204,7 +208,7 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
         {quiz.questions.map((q, i) => (
           <View key={q.id} style={[styles.card, card]}>
             <Text style={{ color: theme.secondary, marginBottom: 4 }}>
-              Q{i + 1} · {TYPES.find((t) => t.key === q.type)?.label} · {q.marks} marks
+              {t('quiz.questionSummary', { number: i + 1, type: t(TYPES.find((questionType) => questionType.key === q.type)?.labelKey || 'quiz.type.mcq'), marks: q.marks })}
             </Text>
             <Text style={{ color: theme.text, fontSize: 15 }}>{q.text}</Text>
             {q.type === 'mcq' &&
@@ -214,7 +218,7 @@ export default function QuizEditorScreen({ route, navigation, theme }) {
                 </Text>
               ))}
             {q.type === 'tf' && (
-              <Text style={{ color: theme.primary, marginTop: 4 }}>✓ {q.correct ? 'True' : 'False'}</Text>
+              <Text style={{ color: theme.primary, marginTop: 4 }}>✓ {q.correct ? t('quiz.true') : t('quiz.false')}</Text>
             )}
             <View style={styles.actions}>
               <TouchableOpacity onPress={() => edit(q)} hitSlop={12}>

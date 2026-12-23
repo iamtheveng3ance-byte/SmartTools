@@ -16,16 +16,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { useCampus } from '../services/CampusContext';
+import { useLanguage } from '../services/LanguageContext';
 
 const FIELDS = [
-  ['name', 'Full name *', ''],
-  ['rollNo', 'University roll number *', 'e.g. CS-101'],
-  ['regNo', 'Registration number', ''],
-  ['department', 'Department', ''],
-  ['semester', 'Semester', ''],
-  ['section', 'Section', ''],
-  ['email', 'Email', ''],
-  ['phone', 'Phone number', ''],
+  ['name', 'campus.student.name', ''],
+  ['rollNo', 'campus.student.roll', 'campus.student.rollPlaceholder'],
+  ['regNo', 'campus.student.registration', ''],
+  ['department', 'campus.field.department', ''],
+  ['semester', 'campus.field.semester', ''],
+  ['section', 'campus.field.section', ''],
+  ['email', 'campus.student.email', ''],
+  ['phone', 'campus.student.phone', ''],
 ];
 
 const HEADER_MAP = {
@@ -88,6 +89,7 @@ function csvToStudents(text) {
 
 export default function SubjectDetailScreen({ theme, navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { subjectId } = route.params;
   const { subjects, students, studentsOf, addStudent, updateStudent, removeStudent, importStudents } =
     useCampus();
@@ -99,7 +101,7 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
   if (!subject) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.secondary }}>This subject no longer exists.</Text>
+        <Text style={{ color: theme.secondary }}>{t('campus.subjectMissing')}</Text>
       </View>
     );
   }
@@ -129,7 +131,7 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
     const name = form.name.trim();
     const rollNo = form.rollNo.trim();
     if (!name || !rollNo) {
-      Alert.alert('Required', 'Please enter the name and roll number.');
+      Alert.alert(t('required'), t('campus.studentRequired'));
       return;
     }
     if (editId) {
@@ -137,7 +139,7 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
         (st) => st.id !== editId && st.rollNo.toLowerCase() === rollNo.toLowerCase()
       );
       if (clash) {
-        Alert.alert('Already exists', 'Another student has this roll number.');
+        Alert.alert(t('campus.alreadyExists'), t('campus.studentDuplicate'));
         return;
       }
       const patch = {};
@@ -148,7 +150,7 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
     } else {
       const result = addStudent(form, subjectId);
       if (!result.ok) {
-        Alert.alert('Could not add', result.error);
+        Alert.alert(t('campus.addStudentFailed'), t('campus.errorDetail', { error: result.error }));
         return;
       }
     }
@@ -157,10 +159,10 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
 
   const confirmRemove = () => {
     const st = students.find((x) => x.id === editId);
-    Alert.alert('Remove student?', `${st ? st.name : 'This student'} will be removed from this subject.`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('campus.removeStudentTitle'), t('campus.removeStudentBody', { name: st ? st.name : t('campus.thisStudent') }), [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Remove',
+        text: t('remove'),
         style: 'destructive',
         onPress: () => {
           removeStudent(editId, subjectId);
@@ -178,8 +180,8 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
       const rows = csvToStudents(text);
       if (!rows) {
         Alert.alert(
-          'Unsupported file',
-          'Use a CSV file whose first row has the headers name and roll number, for example:\n\nname,rollno,department\nAli Ahmed,CS-101,Computer Science\n\nIn Excel, choose Save As > CSV.'
+          t('campus.unsupportedFile'),
+          `${t('campus.csvInstructions')}\n\nname,rollno,department\nAli Ahmed,CS-101,Computer Science\n\n${t('campus.csvExcelHint')}`
         );
         return;
       }
@@ -190,47 +192,47 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
         section: r.section || subject.section,
       }));
       const { added, skipped } = importStudents(filled, subjectId);
-      Alert.alert('Import finished', `${added} added, ${skipped} skipped (duplicates or missing name/roll number).`);
+      Alert.alert(t('campus.importFinished'), t('campus.importSummary', { added, skipped }));
     } catch (error) {
-      Alert.alert('Could not import', String((error && error.message) || error));
+      Alert.alert(t('campus.importFailed'), t('campus.errorDetail', { error: String((error && error.message) || error) }));
     }
   };
 
   const takeAttendance = () => {
     const names = navigation.getState().routeNames;
     if (names.includes('Attendance')) navigation.navigate('Attendance', { subjectId });
-    else Alert.alert('Coming next', 'The attendance register will be added in the next step.');
+    else Alert.alert(t('campus.comingSoon'), t('campus.attendanceSoon'));
   };
 
   const openReports = () => {
     const names = navigation.getState().routeNames;
     if (names.includes('Reports')) navigation.navigate('Reports', { subjectId });
-    else Alert.alert('Coming next', 'Reports will be added in the next step.');
+    else Alert.alert(t('campus.comingSoon'), t('campus.reportsSoon'));
   };
 
   const openSyllabus = () => {
     const names = navigation.getState().routeNames;
     if (names.includes('Syllabus')) navigation.navigate('Syllabus', { subjectId });
-    else Alert.alert('Coming next', 'Syllabus will be added in the next step.');
+    else Alert.alert(t('campus.comingSoon'), t('campus.syllabusSoon'));
   };
 
   const openAssignments = () => {
     const names = navigation.getState().routeNames;
     if (names.includes('Assignments')) navigation.navigate('Assignments', { subjectId });
-    else Alert.alert('Coming next', 'Assignments will be added in the next step.');
+    else Alert.alert(t('campus.comingSoon'), t('campus.assignmentsSoon'));
   };
 
   const openQuizzes = () => {
     const names = navigation.getState().routeNames;
     if (names.includes('Quizzes')) navigation.navigate('Quizzes', { subjectId });
-    else Alert.alert('Coming next', 'Quizzes will be added in the next step.');
+    else Alert.alert(t('campus.comingSoon'), t('campus.quizzesSoon'));
   };
 
   const inputStyle = [
     styles.input,
     { backgroundColor: theme.background, borderColor: theme.border, color: theme.text },
   ];
-  const info = [subject.code, subject.department, subject.semester && `Sem ${subject.semester}`, subject.section && `Sec ${subject.section}`]
+  const info = [subject.code, subject.department, subject.semester && t('campus.semesterShort', { value: subject.semester }), subject.section && t('campus.sectionShort', { value: subject.section })]
     .filter(Boolean)
     .join('  •  ');
   const extra = [subject.timing, subject.room, subject.teacher].filter(Boolean).join('  •  ');
@@ -262,24 +264,24 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
           <Text style={styles.heroText}>{info}</Text>
           {extra ? <Text style={styles.heroText}>{extra}</Text> : null}
           <Text style={[styles.heroText, { marginTop: 8, fontWeight: '800' }]}>
-            {list.length} {list.length === 1 ? 'student' : 'students'}
+            {t('campus.studentCount', { count: list.length })}
           </Text>
         </View>
 
         <View style={styles.actions}>
-          {button('checkbox-outline', 'Attendance', takeAttendance, true)}
-          {button('person-add-outline', 'Add student', openNew)}
-          {button('cloud-upload-outline', 'Import CSV', importCsv)}
+          {button('checkbox-outline', t('campus.attendance'), takeAttendance, true)}
+          {button('person-add-outline', t('campus.addStudent'), openNew)}
+          {button('cloud-upload-outline', t('campus.importCsv'), importCsv)}
         </View>
 
         <View style={styles.actions}>
-          {button('stats-chart-outline', 'Reports', openReports)}
-          {button('list-outline', 'Syllabus', openSyllabus)}
-          {button('create-outline', 'Assignments', openAssignments)}
+          {button('stats-chart-outline', t('campus.reports'), openReports)}
+          {button('list-outline', t('campus.syllabus'), openSyllabus)}
+          {button('create-outline', t('campus.assignments'), openAssignments)}
         </View>
 
         <View style={styles.actions}>
-          {button('help-circle-outline', 'Quizzes', openQuizzes)}
+          {button('help-circle-outline', t('campus.quizzes'), openQuizzes)}
         </View>
 
         <View style={[styles.searchBox, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -288,7 +290,7 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
             style={[styles.searchInput, { color: theme.text }]}
             value={query}
             onChangeText={setQuery}
-            placeholder="Search by name or roll number..."
+            placeholder={t('campus.searchStudents')}
             placeholderTextColor={theme.secondary}
           />
         </View>
@@ -297,11 +299,11 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
           <View style={styles.empty}>
             <Ionicons name="people-outline" size={48} color={theme.primary} />
             <Text style={[styles.emptyTitle, { color: theme.text }]}>
-              {q ? 'No matching students' : 'No students yet'}
+              {q ? t('campus.noMatchingStudents') : t('campus.noStudents')}
             </Text>
             {!q && (
               <Text style={{ color: theme.secondary, textAlign: 'center' }}>
-                Add students one by one or import a CSV file.
+                {t('campus.noStudentsBody')}
               </Text>
             )}
           </View>
@@ -336,18 +338,18 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.overlay}>
           <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
             <Text style={[styles.sheetTitle, { color: theme.text }]}>
-              {editId ? 'Edit student' : 'Add student'}
+              {editId ? t('campus.editStudent') : t('campus.addStudent')}
             </Text>
             <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 400 }}>
               {form &&
-                FIELDS.map(([key, label, placeholder]) => (
+                FIELDS.map(([key, labelKey, placeholderKey]) => (
                   <View key={key}>
-                    <Text style={[styles.label, { color: theme.secondary }]}>{label}</Text>
+                    <Text style={[styles.label, { color: theme.secondary }]}>{t(labelKey)}</Text>
                     <TextInput
                       style={inputStyle}
                       value={form[key]}
                       onChangeText={(v) => setForm({ ...form, [key]: v })}
-                      placeholder={placeholder}
+                      placeholder={placeholderKey ? t(placeholderKey) : ''}
                       placeholderTextColor={theme.secondary}
                       maxLength={60}
                       keyboardType={key === 'phone' ? 'phone-pad' : key === 'email' ? 'email-address' : 'default'}
@@ -358,18 +360,18 @@ export default function SubjectDetailScreen({ theme, navigation, route }) {
             </ScrollView>
             <View style={styles.sheetButtons}>
               <TouchableOpacity style={[styles.sheetButton, { borderColor: theme.border }]} onPress={() => setForm(null)}>
-                <Text style={{ color: theme.text, fontWeight: '700' }}>Cancel</Text>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>{t('cancel')}</Text>
               </TouchableOpacity>
               {editId && (
                 <TouchableOpacity style={[styles.sheetButton, { borderColor: '#E5484D' }]} onPress={confirmRemove}>
-                  <Text style={{ color: '#E5484D', fontWeight: '700' }}>Remove</Text>
+                  <Text style={{ color: '#E5484D', fontWeight: '700' }}>{t('remove')}</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity
                 style={[styles.sheetButton, { backgroundColor: theme.primary, borderColor: theme.primary }]}
                 onPress={save}
               >
-                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>Save</Text>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{t('save')}</Text>
               </TouchableOpacity>
             </View>
           </View>

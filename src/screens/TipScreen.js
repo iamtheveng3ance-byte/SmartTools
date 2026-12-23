@@ -7,7 +7,7 @@ export default function TipScreen({ theme }) {
   const [bill, setBill] = useState('');
   const [percent, setPercent] = useState('10');
   const [people, setPeople] = useState('1');
-  const num = (t) => parseFloat(t.replace(/,/g, '')) || 0;
+  const num = (rawValue) => parseFloat(rawValue.replace(/,/g, '')) || 0;
   const tip = (num(bill) * num(percent)) / 100;
   const total = num(bill) + tip;
   const count = Math.max(1, Math.floor(num(people)));

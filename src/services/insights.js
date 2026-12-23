@@ -53,26 +53,26 @@ export function subjectInsights(campus, quizData, subjectId, scoreOf) {
     trend,
     assignments,
     quizzes,
-    topicsDone: topics.filter((t) => t.done).length,
+    topicsDone: topics.filter((topic) => topic.done).length,
     topics: topics.length,
   };
 }
 
 // today aur soon 'YYYY-MM-DD' hain
-export function teacherAlerts(campus, quizData, scoreOf, today, soon) {
+export function teacherAlerts(campus, quizData, scoreOf, today, soon, t) {
   const alerts = [];
   campus.subjects.forEach((subject) => {
     const info = subjectInsights(campus, quizData, subject.id, scoreOf);
     const add = (text) => alerts.push({ title: subject.name, text });
-    if (info.low.length) add(`${info.low.length} students ki attendance ${LOW}% se kam`);
+    if (info.low.length) add(t('alerts.lowAttendance', { count: info.low.length, percent: LOW }));
     info.assignments.forEach(({ assignment, toMark }) => {
       if (assignment.deadline >= today && assignment.deadline <= soon) {
-        add(`"${assignment.title}" ki deadline ${assignment.deadline}`);
+        add(t('alerts.assignmentDeadline', { title: assignment.title, date: assignment.deadline }));
       }
-      if (toMark) add(`"${assignment.title}": ${toMark} ki marking baqi`);
+      if (toMark) add(t('alerts.assignmentMarking', { title: assignment.title, count: toMark }));
     });
     info.quizzes.forEach(({ quiz, toMark }) => {
-      if (toMark) add(`"${quiz.title}": ${toMark} ki marking baqi`);
+      if (toMark) add(t('alerts.quizMarking', { title: quiz.title, count: toMark }));
     });
   });
   return alerts;

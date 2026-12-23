@@ -2,26 +2,38 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Alert, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../services/LanguageContext';
 
 const CARDS = [
-  { title: 'Measurement Camera', subtitle: 'Estimate height with calibration', icon: 'resize-outline', color: '#E5484D', screen: null },
-  { title: 'Document Scanner', subtitle: 'Scan notes and documents', icon: 'scan-outline', color: '#4777FF', screen: 'DocScanner' },
-  { title: 'Image to PDF', subtitle: 'Convert images into PDFs', icon: 'document-outline', color: '#E69B37', screen: 'ImageToPdf' },
-  { title: 'PDF Manager', subtitle: 'Merge, split and compress', icon: 'documents-outline', color: '#A16BF5', screen: null },
-  { title: 'Collage Maker', subtitle: 'Create beautiful collages', icon: 'grid-outline', color: '#13A88A', screen: 'Collage' },
-  { title: 'Digital Notebook', subtitle: 'Write and organize notes', icon: 'book-outline', color: '#25A6C7', screen: 'Notebooks' },
+  { key: 'measurement', icon: 'resize-outline', color: '#E5484D', screen: null },
+  { key: 'scanner', icon: 'scan-outline', color: '#4777FF', screen: 'DocScanner' },
+  { key: 'imagePdf', icon: 'document-outline', color: '#E69B37', screen: 'ImageToPdf' },
+  { key: 'pdfManager', icon: 'documents-outline', color: '#A16BF5', screen: null },
+  { key: 'collage', icon: 'grid-outline', color: '#13A88A', screen: 'Collage' },
+  { key: 'notebook', icon: 'book-outline', color: '#25A6C7', screen: 'Notebooks' },
 ];
+
+const CARD_TRANSLATIONS = {
+  measurement: ['studio.measurement.title', 'studio.measurement.subtitle'],
+  scanner: ['studio.scanner.title', 'studio.scanner.subtitle'],
+  imagePdf: ['studio.imagePdf.title', 'studio.imagePdf.subtitle'],
+  pdfManager: ['studio.pdfManager.title', 'studio.pdfManager.subtitle'],
+  collage: ['studio.collage.title', 'studio.collage.subtitle'],
+  notebook: ['studio.notebook.title', 'studio.notebook.subtitle'],
+};
 
 export default function StudioScreen({ theme, navigation }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   const open = (card) => {
     if (card.screen) {
       navigation.navigate(card.screen);
     } else {
+      const [titleKey] = CARD_TRANSLATIONS[card.key];
       Alert.alert(
-        'Coming soon',
-        card.title + ' needs camera and on-device processing features that will be added in an upcoming update.'
+        t('studio.comingSoon'),
+        t('studio.comingSoonBody', { title: t(titleKey) })
       );
     }
   };
@@ -33,30 +45,33 @@ export default function StudioScreen({ theme, navigation }) {
       showsVerticalScrollIndicator={false}
     >
       <View style={[styles.hero, { backgroundColor: theme.primary }]}>
-        <Text style={styles.heroLabel}>SMART STUDIO</Text>
-        <Text style={styles.heroTitle}>Your camera, documents and notes in one place.</Text>
+        <Text style={styles.heroLabel}>{t('studio.label')}</Text>
+        <Text style={styles.heroTitle}>{t('studio.hero')}</Text>
       </View>
 
       <View style={styles.grid}>
-        {CARDS.map((card) => (
-          <TouchableOpacity
-            key={card.title}
-            activeOpacity={0.8}
-            onPress={() => open(card)}
-            style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
-          >
-            <View style={[styles.iconBox, { backgroundColor: card.color + '22' }]}>
-              <Ionicons name={card.icon} size={24} color={card.color} />
-            </View>
-            <Text style={[styles.cardTitle, { color: theme.text }]}>{card.title}</Text>
-            <Text style={{ color: theme.secondary, fontSize: 12, lineHeight: 17 }}>{card.subtitle}</Text>
-            {!card.screen && (
-              <View style={[styles.badge, { backgroundColor: theme.border }]}>
-                <Text style={{ color: theme.secondary, fontSize: 10, fontWeight: '800' }}>SOON</Text>
+        {CARDS.map((card) => {
+          const [titleKey, subtitleKey] = CARD_TRANSLATIONS[card.key];
+          return (
+            <TouchableOpacity
+              key={card.key}
+              activeOpacity={0.8}
+              onPress={() => open(card)}
+              style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
+            >
+              <View style={[styles.iconBox, { backgroundColor: card.color + '22' }]}>
+                <Ionicons name={card.icon} size={24} color={card.color} />
               </View>
-            )}
-          </TouchableOpacity>
-        ))}
+              <Text style={[styles.cardTitle, { color: theme.text }]}>{t(titleKey)}</Text>
+              <Text style={{ color: theme.secondary, fontSize: 12, lineHeight: 17 }}>{t(subtitleKey)}</Text>
+              {!card.screen && (
+                <View style={[styles.badge, { backgroundColor: theme.border }]}>
+                  <Text style={{ color: theme.secondary, fontSize: 10, fontWeight: '800' }}>{t('studio.soon')}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          );
+        })}
       </View>
     </ScrollView>
   );

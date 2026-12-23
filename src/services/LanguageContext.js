@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Alert, I18nManager } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PACKS } from '../i18n/packs';
@@ -22,9 +22,12 @@ export function LanguageProvider({ children }) {
       .catch((error) => console.log('Language load error:', error));
   }, []);
 
-  const t = (key, params) => translate(PACKS[lang], PACKS.en, key, params);
+  const t = useCallback((key, params) => translate(PACKS[lang], PACKS.en, key, params), [lang]);
   // For names that live in data files: shows the translation, or the original text if none exists.
-  const tx = (key, fallback) => (PACKS[lang] && PACKS[lang][key]) || PACKS.en[key] || fallback;
+  const tx = useCallback(
+    (key, fallback) => (PACKS[lang] && PACKS[lang][key]) || PACKS.en[key] || fallback,
+    [lang]
+  );
 
   const setLanguage = async (code) => {
     if (!PACKS[code] || code === lang) return;

@@ -17,6 +17,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { PDFDocument } from 'pdf-lib';
+import { useLanguage } from '../services/LanguageContext';
 
 const MAX_PAGES = 30;
 
@@ -26,17 +27,14 @@ const PAGE_SIZES = [
   { id: 'Letter', name: 'Letter', width: 612, height: 792 },
 ];
 
-const ORIENTATIONS = [
-  { id: 'auto', name: 'Auto' },
-  { id: 'portrait', name: 'Portrait' },
-];
+const ORIENTATIONS = ['auto', 'portrait'];
 
 // Every photo is shrunk before it goes into the PDF. This keeps memory low
 // and the PDF small. maxSide is the longest edge in pixels.
 const QUALITIES = [
-  { id: 'small', name: 'Small file', maxSide: 1000, compress: 0.6 },
-  { id: 'balanced', name: 'Balanced', maxSide: 1400, compress: 0.75 },
-  { id: 'high', name: 'High quality', maxSide: 1800, compress: 0.85 },
+  { id: 'small', nameKey: 'pdf.qualitySmall', maxSide: 1000, compress: 0.6 },
+  { id: 'balanced', nameKey: 'pdf.qualityBalanced', maxSide: 1400, compress: 0.75 },
+  { id: 'high', nameKey: 'pdf.qualityHigh', maxSide: 1800, compress: 0.85 },
 ];
 
 function errorText(error) {
@@ -119,6 +117,7 @@ function IconButton({ name, onPress, disabled, theme, color }) {
 
 export default function ImageToPdfScreen({ theme }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const [pages, setPages] = useState([]);
   const [pageSizeId, setPageSizeId] = useState('A4');
   const [orientationId, setOrientationId] = useState('auto');
@@ -137,7 +136,7 @@ export default function ImageToPdfScreen({ theme }) {
       rotation: 0,
     }));
     if (assets.length > room) {
-      Alert.alert('Page limit', `A PDF can have up to ${MAX_PAGES} pages here. Extra photos were skipped.`);
+      Alert.alert(t('pdf.pageLimit'), t('pdf.pageLimitSkipped', { count: MAX_PAGES }));
     }
     setPages((prev) => [...prev, ...fresh]);
     setResult(null);
@@ -146,7 +145,7 @@ export default function ImageToPdfScreen({ theme }) {
   async function pickFromGallery() {
     const room = MAX_PAGES - pages.length;
     if (room <= 0) {
-      Alert.alert('Page limit', `A PDF can have up to ${MAX_PAGES} pages here.`);
+      Alert.alert(t('pdf.pageLimit'), t('pdf.pageLimitBody', { count: MAX_PAGES }));
       return;
     }
     try {
@@ -158,25 +157,25 @@ export default function ImageToPdfScreen({ theme }) {
       });
       if (!picked.canceled) addAssets(picked.assets);
     } catch (error) {
-      Alert.alert('Could not open the gallery', errorText(error));
+      Alert.alert(t('pdf.galleryFailed'), t('pdf.errorBody', { error: errorText(error) }));
     }
   }
 
   async function takePhoto() {
     if (pages.length >= MAX_PAGES) {
-      Alert.alert('Page limit', `A PDF can have up to ${MAX_PAGES} pages here.`);
+      Alert.alert(t('pdf.pageLimit'), t('pdf.pageLimitBody', { count: MAX_PAGES }));
       return;
     }
     try {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert('Camera permission needed', 'Allow camera access in your phone settings to take photos.');
+        Alert.alert(t('pdf.cameraPermission'), t('pdf.cameraPermissionBody'));
         return;
       }
       const shot = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
       if (!shot.canceled) addAssets(shot.assets);
     } catch (error) {
-      Alert.alert('Could not open the camera', errorText(error));
+      Alert.alert(t('pdf.cameraFailed'), t('pdf.errorBody', { error: errorText(error) }));
     }
   }
 
@@ -220,7 +219,7 @@ export default function ImageToPdfScreen({ theme }) {
       pdf.setProducer('SmartTools');
 
       for (let i = 0; i < pages.length; i += 1) {
-        setBusy(`Preparing page ${i + 1} of ${pages.length}...`);
+        setBusy(t('pdf.preparingPage', { current: i + 1, total: pages.length }));
         const base64 = await prepareImage(pages[i], quality);
         const image = await pdf.embedJpg(base64);
 
@@ -243,7 +242,7 @@ export default function ImageToPdfScreen({ theme }) {
         });
       }
 
-      setBusy('Saving the PDF...');
+      setBusy(t('pdf.saving'));
       const bytes = await pdf.save({ useObjectStreams: false });
 
       // Save into the app's own documents folder, with a readable name.
@@ -262,8 +261,8 @@ export default function ImageToPdfScreen({ theme }) {
       });
     } catch (error) {
       Alert.alert(
-        'Could not create the PDF',
-        `${errorText(error)}\n\nTip: try the Small file quality or fewer photos.`
+        t('pdf.createFailed'),
+        t('pdf.createFailedBody', { error: errorText(error) })
       );
     } finally {
       setBusy(null);
@@ -274,16 +273,16 @@ export default function ImageToPdfScreen({ theme }) {
     if (!result) return;
     try {
       if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert('Sharing is not available', 'This device cannot open the share menu.');
+        Alert.alert(t('pdf.shareUnavailable'), t('pdf.shareUnavailableBody'));
         return;
       }
       await Sharing.shareAsync(result.uri, {
         mimeType: 'application/pdf',
         UTI: 'com.adobe.pdf',
-        dialogTitle: 'Share PDF',
+        dialogTitle: t('pdf.shareTitle'),
       });
     } catch (error) {
-      Alert.alert('Could not share the PDF', errorText(error));
+      Alert.alert(t('pdf.shareFailed'), t('pdf.errorBody', { error: errorText(error) }));
     }
   }
 
@@ -314,7 +313,7 @@ export default function ImageToPdfScreen({ theme }) {
           disabled={working}
         >
           <Ionicons name="images-outline" size={20} color="#FFFFFF" />
-          <Text style={styles.addButtonTextOn}>From gallery</Text>
+          <Text style={styles.addButtonTextOn}>{t('pdf.fromGallery')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.addButton, { backgroundColor: theme.surface, borderColor: theme.border }]}
@@ -322,17 +321,17 @@ export default function ImageToPdfScreen({ theme }) {
           disabled={working}
         >
           <Ionicons name="camera-outline" size={20} color={theme.text} />
-          <Text style={[styles.addButtonText, { color: theme.text }]}>Take photo</Text>
+          <Text style={[styles.addButtonText, { color: theme.text }]}>{t('pdf.takePhoto')}</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.listHeader}>
         <Text style={[styles.sectionTitle, { color: theme.text }]}>
-          Pages ({pages.length}/{MAX_PAGES})
+          {t('pdf.pagesCount', { count: pages.length, max: MAX_PAGES })}
         </Text>
         {pages.length > 0 ? (
           <TouchableOpacity onPress={clearAll} disabled={working}>
-            <Text style={{ color: theme.primary, fontWeight: '700' }}>Clear all</Text>
+            <Text style={{ color: theme.primary, fontWeight: '700' }}>{t('pdf.clearAll')}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -340,9 +339,9 @@ export default function ImageToPdfScreen({ theme }) {
       {pages.length === 0 ? (
         <View style={[styles.empty, { borderColor: theme.border, backgroundColor: theme.surface }]}>
           <Ionicons name="document-outline" size={34} color={theme.secondary} />
-          <Text style={{ color: theme.text, fontWeight: '700', marginTop: 10 }}>No pages yet</Text>
+          <Text style={{ color: theme.text, fontWeight: '700', marginTop: 10 }}>{t('pdf.noPages')}</Text>
           <Text style={{ color: theme.secondary, textAlign: 'center', marginTop: 4 }}>
-            Add photos from your gallery or take new ones. Each photo becomes one page.
+            {t('pdf.noPagesBody')}
           </Text>
         </View>
       ) : (
@@ -359,9 +358,9 @@ export default function ImageToPdfScreen({ theme }) {
               />
             </View>
             <View style={styles.pageInfo}>
-              <Text style={{ color: theme.text, fontWeight: '700' }}>Page {index + 1}</Text>
+              <Text style={{ color: theme.text, fontWeight: '700' }}>{t('pdf.pageNumber', { number: index + 1 })}</Text>
               <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 2 }}>
-                {page.rotation === 0 ? 'Original orientation' : `Rotated ${page.rotation}°`}
+                {page.rotation === 0 ? t('pdf.originalOrientation') : t('pdf.rotated', { degrees: page.rotation })}
               </Text>
             </View>
             <View style={styles.pageActions}>
@@ -391,18 +390,18 @@ export default function ImageToPdfScreen({ theme }) {
       )}
 
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.cardLabel, { color: theme.secondary }]}>File name</Text>
+        <Text style={[styles.cardLabel, { color: theme.secondary }]}>{t('pdf.fileName')}</Text>
         <TextInput
           style={[styles.input, { borderColor: theme.border, color: theme.text, backgroundColor: theme.background }]}
           value={fileName}
           onChangeText={setFileName}
           editable={!working}
-          placeholder="My document"
+          placeholder={t('pdf.fileNamePlaceholder')}
           placeholderTextColor={theme.secondary}
           autoCapitalize="none"
         />
 
-        <Text style={[styles.cardLabel, { color: theme.secondary, marginTop: 16 }]}>Page size</Text>
+        <Text style={[styles.cardLabel, { color: theme.secondary, marginTop: 16 }]}>{t('pdf.pageSize')}</Text>
         <View style={styles.chips}>
           {PAGE_SIZES.map((s) => (
             <Chip
@@ -416,29 +415,29 @@ export default function ImageToPdfScreen({ theme }) {
           ))}
         </View>
 
-        <Text style={[styles.cardLabel, { color: theme.secondary, marginTop: 16 }]}>Page orientation</Text>
+        <Text style={[styles.cardLabel, { color: theme.secondary, marginTop: 16 }]}>{t('pdf.orientation')}</Text>
         <View style={styles.chips}>
-          {ORIENTATIONS.map((o) => (
+          {ORIENTATIONS.map((orientation) => (
             <Chip
-              key={o.id}
-              label={o.name}
-              active={o.id === orientationId}
-              onPress={() => setOrientationId(o.id)}
+              key={orientation}
+              label={t(`pdf.orientation.${orientation}`)}
+              active={orientation === orientationId}
+              onPress={() => setOrientationId(orientation)}
               theme={theme}
               disabled={working}
             />
           ))}
         </View>
         <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 10 }}>
-          Auto turns the page sideways for wide photos. Portrait keeps every page upright.
+          {t('pdf.orientationHint')}
         </Text>
 
-        <Text style={[styles.cardLabel, { color: theme.secondary, marginTop: 16 }]}>Quality</Text>
+        <Text style={[styles.cardLabel, { color: theme.secondary, marginTop: 16 }]}>{t('pdf.quality')}</Text>
         <View style={styles.chips}>
           {QUALITIES.map((q) => (
             <Chip
               key={q.id}
-              label={q.name}
+              label={t(q.nameKey)}
               active={q.id === qualityId}
               onPress={() => setQualityId(q.id)}
               theme={theme}
@@ -447,7 +446,7 @@ export default function ImageToPdfScreen({ theme }) {
           ))}
         </View>
         <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 10 }}>
-          Photos are resized before they go into the PDF, so it stays small and creation stays fast.
+          {t('pdf.qualityHint')}
         </Text>
       </View>
 
@@ -460,7 +459,7 @@ export default function ImageToPdfScreen({ theme }) {
         disabled={pages.length === 0 || working}
       >
         {working ? <ActivityIndicator color="#FFFFFF" style={{ marginRight: 10 }} /> : null}
-        <Text style={styles.createButtonText}>{working ? busy : 'Create PDF'}</Text>
+        <Text style={styles.createButtonText}>{working ? busy : t('pdf.create')}</Text>
       </TouchableOpacity>
 
       {result ? (
@@ -468,12 +467,12 @@ export default function ImageToPdfScreen({ theme }) {
           <View style={styles.resultHeader}>
             <Ionicons name="checkmark-circle" size={28} color="#13A88A" />
             <View style={{ marginLeft: 10, flex: 1 }}>
-              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>PDF ready</Text>
+              <Text style={{ color: theme.text, fontWeight: '800', fontSize: 16 }}>{t('pdf.ready')}</Text>
               <Text selectable style={{ color: theme.secondary, marginTop: 2 }}>
                 {result.name}
               </Text>
               <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 2 }}>
-                {result.pages} {result.pages === 1 ? 'page' : 'pages'}, {result.sizeKb} KB
+                {t('pdf.resultSummary', { count: result.pages, size: result.sizeKb })}
               </Text>
             </View>
           </View>
@@ -483,14 +482,14 @@ export default function ImageToPdfScreen({ theme }) {
               onPress={sharePdf}
             >
               <Ionicons name="share-outline" size={20} color="#FFFFFF" />
-              <Text style={styles.addButtonTextOn}>Share</Text>
+              <Text style={styles.addButtonTextOn}>{t('pdf.share')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.addButton, { backgroundColor: theme.surface, borderColor: theme.border }]}
               onPress={openPdf}
             >
               <Ionicons name="open-outline" size={20} color={theme.text} />
-              <Text style={[styles.addButtonText, { color: theme.text }]}>Open</Text>
+              <Text style={[styles.addButtonText, { color: theme.text }]}>{t('pdf.open')}</Text>
             </TouchableOpacity>
           </View>
         </View>

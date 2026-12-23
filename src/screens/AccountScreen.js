@@ -5,9 +5,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../services/supabase';
+import { useLanguage } from '../services/LanguageContext';
 
 export default function AccountScreen({ navigation, theme }) {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [profileError, setProfileError] = useState('');
@@ -54,9 +56,9 @@ export default function AccountScreen({ navigation, theme }) {
 
   const submit = async () => {
     const mail = email.trim().toLowerCase();
-    if (isNew && !name.trim()) return Alert.alert('Apna naam likhein');
-    if (!mail.includes('@')) return Alert.alert('Sahi email likhein');
-    if (password.length < 8) return Alert.alert('Password kam az kam 8 characters ka ho');
+    if (isNew && !name.trim()) return Alert.alert(t('account.nameRequired'));
+    if (!mail.includes('@')) return Alert.alert(t('account.emailInvalid'));
+    if (password.length < 8) return Alert.alert(t('account.passwordLength'));
 
     setBusy(true);
     const { data, error } = isNew
@@ -68,17 +70,17 @@ export default function AccountScreen({ navigation, theme }) {
       : await supabase.auth.signInWithPassword({ email: mail, password });
     setBusy(false);
 
-    if (error) return Alert.alert(isNew ? 'Account nahi bana' : 'Login nahi hua', error.message);
+    if (error) return Alert.alert(isNew ? t('account.signupFailed') : t('account.loginFailed'), t('campus.errorDetail', { error: error.message }));
     setPassword('');
     if (isNew && !data.session) {
-      Alert.alert('Email check karein', 'Email mein diye link se account confirm karein, phir login karein.');
+      Alert.alert(t('account.checkEmail'), t('account.confirmEmailBody'));
       setIsNew(false);
     }
   };
 
   const signOut = async () => {
     const { error } = await supabase.auth.signOut({ scope: 'local' });
-    if (error) Alert.alert('Logout nahi hua', error.message);
+    if (error) Alert.alert(t('account.logoutFailed'), t('campus.errorDetail', { error: error.message }));
   };
 
   if (!supabase || checking) {
@@ -88,7 +90,7 @@ export default function AccountScreen({ navigation, theme }) {
           <ActivityIndicator color={theme.primary} />
         ) : (
           <Text style={{ color: theme.text, textAlign: 'center' }}>
-            Supabase keys nahi milin. .env.local check karke server dobara chalayein.
+            {t('account.noSupabase')}
           </Text>
         )}
       </View>
@@ -120,63 +122,63 @@ export default function AccountScreen({ navigation, theme }) {
         {session ? (
           <View style={[styles.card, card]}>
             <Text style={[styles.heading, { color: theme.text }]}>
-              {profile ? profile.full_name : 'Login ho gaya'}
+              {profile ? profile.full_name : t('account.loggedIn')}
             </Text>
             <Text style={{ color: theme.secondary }}>{session.user.email}</Text>
             {profile && (
               <Text style={{ color: theme.primary, fontWeight: '600', marginTop: 8 }}>
-                {profile.role === 'teacher' ? 'Teacher' : 'Student'}
+                {profile.role === 'teacher' ? t('account.teacher') : t('account.student')}
               </Text>
             )}
             {!!profileError && (
               <TouchableOpacity onPress={() => setRetry((n) => n + 1)}>
                 <Text style={{ color: theme.secondary, marginTop: 8 }}>
-                  Profile load nahi hui: {profileError}. Dobara koshish ke liye tap karein.
+                  {t('account.profileError', { error: profileError })}
                 </Text>
               </TouchableOpacity>
             )}
             {profile && (
               <TouchableOpacity style={[button, { marginTop: 16 }]} onPress={() => navigation.navigate('Classes')}>
-                <Text style={styles.buttonText}>Meri classes</Text>
+                <Text style={styles.buttonText}>{t('account.myClasses')}</Text>
               </TouchableOpacity>
             )}
             <TouchableOpacity style={[button, { marginTop: 10 }]} onPress={signOut}>
-              <Text style={styles.buttonText}>Logout</Text>
+              <Text style={styles.buttonText}>{t('account.logout')}</Text>
             </TouchableOpacity>
           </View>
         ) : (
           <View style={[styles.card, card]}>
             <Text style={[styles.heading, { color: theme.text, marginBottom: 12 }]}>
-              {isNew ? 'Naya account' : 'Login'}
+              {isNew ? t('account.newAccount') : t('account.login')}
             </Text>
             {isNew && (
               <>
                 <View style={styles.row}>
-                  {chip('student', 'Student')}
-                  {chip('teacher', 'Teacher')}
+                  {chip('student', t('account.student'))}
+                  {chip('teacher', t('account.teacher'))}
                 </View>
-                <TextInput style={input} placeholder="Poora naam" placeholderTextColor={theme.secondary} value={name} onChangeText={setName} />
+                <TextInput style={input} placeholder={t('account.fullName')} placeholderTextColor={theme.secondary} value={name} onChangeText={setName} />
               </>
             )}
             <TextInput
-              style={input} placeholder="Email" placeholderTextColor={theme.secondary}
+              style={input} placeholder={t('account.email')} placeholderTextColor={theme.secondary}
               autoCapitalize="none" autoCorrect={false} keyboardType="email-address"
               value={email} onChangeText={setEmail}
             />
             <TextInput
-              style={input} placeholder="Password" placeholderTextColor={theme.secondary}
+              style={input} placeholder={t('account.password')} placeholderTextColor={theme.secondary}
               secureTextEntry autoCapitalize="none" value={password} onChangeText={setPassword}
             />
             <TouchableOpacity style={button} onPress={submit} disabled={busy}>
               {busy ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.buttonText}>{isNew ? 'Account banayein' : 'Login'}</Text>
+                <Text style={styles.buttonText}>{isNew ? t('account.createAccount') : t('account.login')}</Text>
               )}
             </TouchableOpacity>
             <TouchableOpacity style={styles.link} onPress={() => setIsNew(!isNew)} disabled={busy}>
               <Text style={{ color: theme.primary }}>
-                {isNew ? 'Account pehle se hai? Login' : 'Naya account banayein'}
+                {isNew ? t('account.haveAccount') : t('account.createAccount')}
               </Text>
             </TouchableOpacity>
           </View>
