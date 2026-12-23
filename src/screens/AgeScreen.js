@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 function daysInMonth(year, month) {
   return new Date(year, month, 0).getDate();
@@ -25,6 +26,7 @@ function calculateAge(d, m, y, today) {
 }
 
 export default function AgeScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [day, setDay] = useState('');
   const [month, setMonth] = useState('');
@@ -44,19 +46,19 @@ export default function AgeScreen({ theme }) {
     const d = parseInt(day, 10);
     const m = parseInt(month, 10);
     const y = parseInt(year, 10);
-    const t = new Date();
-    const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
     if ([d, m, y].some((n) => Number.isNaN(n))) {
-      error = 'Please enter valid numbers.';
+      error = t('age.invalid');
     } else if (y < 1900 || m < 1 || m > 12) {
-      error = 'Please enter a valid month (1-12) and a year from 1900.';
+      error = t('age.range');
     } else if (d < 1 || d > daysInMonth(y, m)) {
-      error = 'This day does not exist in the selected month.';
+      error = t('age.noDay');
     } else {
       const birth = new Date(y, m - 1, d);
       if (birth > today) {
-        error = 'Date of birth cannot be in the future.';
+        error = t('age.future');
       } else {
         const age = calculateAge(d, m, y, today);
         const totalDays = Math.round((today - birth) / 86400000);
@@ -79,43 +81,43 @@ export default function AgeScreen({ theme }) {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={[styles.title, { color: theme.text }]}>Enter your date of birth</Text>
+      <Text style={[styles.title, { color: theme.text }]}>{t('age.title')}</Text>
 
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.label, { color: theme.secondary }]}>Day</Text>
+          <Text style={[styles.label, { color: theme.secondary }]}>{t('age.day')}</Text>
           <TextInput style={inputStyle} value={day} onChangeText={setDay} keyboardType="numeric" maxLength={2} placeholder="DD" placeholderTextColor={theme.secondary} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.label, { color: theme.secondary }]}>Month</Text>
+          <Text style={[styles.label, { color: theme.secondary }]}>{t('age.month')}</Text>
           <TextInput style={inputStyle} value={month} onChangeText={setMonth} keyboardType="numeric" maxLength={2} placeholder="MM" placeholderTextColor={theme.secondary} />
         </View>
         <View style={{ flex: 1.4 }}>
-          <Text style={[styles.label, { color: theme.secondary }]}>Year</Text>
+          <Text style={[styles.label, { color: theme.secondary }]}>{t('age.year')}</Text>
           <TextInput style={inputStyle} value={year} onChangeText={setYear} keyboardType="numeric" maxLength={4} placeholder="YYYY" placeholderTextColor={theme.secondary} />
         </View>
       </View>
 
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.cardLabel, { color: theme.secondary }]}>YOUR AGE</Text>
+        <Text style={[styles.cardLabel, { color: theme.secondary }]}>{t('age.yours')}</Text>
         {error ? (
           <Text style={{ color: '#E5484D', fontWeight: '600' }}>{error}</Text>
         ) : result ? (
           <>
             <Text style={[styles.big, { color: theme.primary }]}>
-              {result.age.years} years
+              {t('age.years', { n: result.age.years })}
             </Text>
             <Text style={[styles.sub, { color: theme.text }]}>
-              {result.age.months} months, {result.age.days} days
+              {t('age.monthsDays', { m: result.age.months, d: result.age.days })}
             </Text>
             <View style={[styles.divider, { backgroundColor: theme.border }]} />
             <Text style={[styles.info, { color: theme.secondary }]}>
-              Total days lived: <Text style={{ color: theme.text, fontWeight: '700' }}>{result.totalDays}</Text>
+              {t('age.total')} <Text style={{ color: theme.text, fontWeight: '700' }}>{result.totalDays}</Text>
             </Text>
             <Text style={[styles.info, { color: theme.secondary }]}>
-              Next birthday in:{' '}
+              {t('age.next')}{' '}
               <Text style={{ color: theme.text, fontWeight: '700' }}>
-                {result.toBirthday === 0 ? 'Today! 🎉' : `${result.toBirthday} days`}
+                {result.toBirthday === 0 ? t('age.today') : t('age.days', { n: result.toBirthday })}
               </Text>
             </Text>
           </>
@@ -125,7 +127,7 @@ export default function AgeScreen({ theme }) {
       </View>
 
       <TouchableOpacity style={[styles.resetButton, { borderColor: theme.border }]} onPress={reset}>
-        <Text style={{ color: theme.text, fontWeight: '700' }}>Reset</Text>
+        <Text style={{ color: theme.text, fontWeight: '700' }}>{t('age.reset')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

@@ -1,32 +1,33 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 const MODES = [
   {
     id: 'of',
-    tab: 'X% of Y',
-    title: 'What is X% of Y?',
-    labelA: 'Percentage (X)',
-    labelB: 'Number (Y)',
+    tab: 'pct.tabOf',
+    title: 'pct.titleOf',
+    labelA: 'pct.pct',
+    labelB: 'pct.numY',
     suffix: '',
     calc: (a, b) => (a * b) / 100,
   },
   {
     id: 'is',
-    tab: 'X is ?% of Y',
-    title: 'X is what percent of Y?',
-    labelA: 'Number (X)',
-    labelB: 'Total (Y)',
+    tab: 'pct.tabIs',
+    title: 'pct.titleIs',
+    labelA: 'pct.numX',
+    labelB: 'pct.totalY',
     suffix: '%',
     calc: (a, b) => (b === 0 ? NaN : (a / b) * 100),
   },
   {
     id: 'change',
-    tab: '% Change',
-    title: 'Percentage change from X to Y',
-    labelA: 'Old value (X)',
-    labelB: 'New value (Y)',
+    tab: 'pct.tabChange',
+    title: 'pct.titleChange',
+    labelA: 'pct.old',
+    labelB: 'pct.new',
     suffix: '%',
     calc: (a, b) => (a === 0 ? NaN : ((b - a) / Math.abs(a)) * 100),
   },
@@ -37,6 +38,7 @@ function formatNumber(value) {
 }
 
 export default function PercentageScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [modeId, setModeId] = useState('of');
   const [a, setA] = useState('');
@@ -51,11 +53,11 @@ export default function PercentageScreen({ theme }) {
   let resultText = '';
   let errorText = '';
   if (hasInput && !valid) {
-    errorText = 'Please enter valid numbers.';
+    errorText = t('pct.invalid');
   } else if (valid) {
     const result = mode.calc(numA, numB);
     if (!Number.isFinite(result)) {
-      errorText = 'Cannot calculate with these values (division by zero).';
+      errorText = t('pct.zero');
     } else {
       resultText = formatNumber(result) + mode.suffix;
     }
@@ -96,16 +98,16 @@ export default function PercentageScreen({ theme }) {
               }}
             >
               <Text style={[styles.tabText, { color: active ? '#FFFFFF' : theme.text }]}>
-                {m.tab}
+                {t(m.tab)}
               </Text>
             </TouchableOpacity>
           );
         })}
       </View>
 
-      <Text style={[styles.title, { color: theme.text }]}>{mode.title}</Text>
+      <Text style={[styles.title, { color: theme.text }]}>{t(mode.title)}</Text>
 
-      <Text style={[styles.label, { color: theme.secondary }]}>{mode.labelA}</Text>
+      <Text style={[styles.label, { color: theme.secondary }]}>{t(mode.labelA)}</Text>
       <TextInput
         style={inputStyle}
         value={a}
@@ -115,7 +117,7 @@ export default function PercentageScreen({ theme }) {
         placeholderTextColor={theme.secondary}
       />
 
-      <Text style={[styles.label, { color: theme.secondary }]}>{mode.labelB}</Text>
+      <Text style={[styles.label, { color: theme.secondary }]}>{t(mode.labelB)}</Text>
       <TextInput
         style={inputStyle}
         value={b}
@@ -128,7 +130,7 @@ export default function PercentageScreen({ theme }) {
       <View
         style={[styles.resultCard, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
-        <Text style={[styles.resultLabel, { color: theme.secondary }]}>RESULT</Text>
+        <Text style={[styles.resultLabel, { color: theme.secondary }]}>{t('pct.result')}</Text>
         {errorText ? (
           <Text style={[styles.error, { color: '#E5484D' }]}>{errorText}</Text>
         ) : (
@@ -140,7 +142,7 @@ export default function PercentageScreen({ theme }) {
         style={[styles.resetButton, { borderColor: theme.border }]}
         onPress={reset}
       >
-        <Text style={{ color: theme.text, fontWeight: '700' }}>Reset</Text>
+        <Text style={{ color: theme.text, fontWeight: '700' }}>{t('pct.reset')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

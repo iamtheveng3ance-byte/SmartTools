@@ -42,3 +42,5 @@ yarn-error.*
 
 # runtime logs
 debug.log
+
+*.zip

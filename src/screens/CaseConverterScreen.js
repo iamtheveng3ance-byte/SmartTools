@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 const MODES = [
   { id: 'upper', name: 'UPPERCASE', fn: (t) => t.toUpperCase() },
@@ -18,6 +19,7 @@ const MODES = [
 ];
 
 export default function CaseConverterScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
   const [modeId, setModeId] = useState('upper');
@@ -37,7 +39,7 @@ export default function CaseConverterScreen({ theme }) {
         onChangeText={setText}
         multiline
         textAlignVertical="top"
-        placeholder="Type or paste your text here..."
+        placeholder={t('text.placeholder')}
         placeholderTextColor={theme.secondary}
       />
 
@@ -65,17 +67,17 @@ export default function CaseConverterScreen({ theme }) {
       </View>
 
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.cardLabel, { color: theme.secondary }]}>RESULT</Text>
+        <Text style={[styles.cardLabel, { color: theme.secondary }]}>{t('case.result')}</Text>
         <Text selectable style={[styles.output, { color: theme.text }]}>
           {output || '—'}
         </Text>
         <Text style={{ color: theme.secondary, fontSize: 12, marginTop: 10 }}>
-          Tip: long-press the result text to select and copy it.
+          {t('case.hint')}
         </Text>
       </View>
 
       <TouchableOpacity style={[styles.button, { borderColor: theme.border }]} onPress={() => setText('')}>
-        <Text style={{ color: theme.text, fontWeight: '700' }}>Clear text</Text>
+        <Text style={{ color: theme.text, fontWeight: '700' }}>{t('text.clear')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

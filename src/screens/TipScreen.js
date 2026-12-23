@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useLanguage } from '../services/LanguageContext';
 
 export default function TipScreen({ theme }) {
+  const { t } = useLanguage();
   const [bill, setBill] = useState('');
   const [percent, setPercent] = useState('10');
   const [people, setPeople] = useState('1');
@@ -32,18 +34,18 @@ export default function TipScreen({ theme }) {
       contentContainerStyle={{ padding: 20 }}
       keyboardShouldPersistTaps="handled"
     >
-      {field('Bill amount', bill, setBill)}
-      {field('Tip %', percent, setPercent)}
-      {field('People', people, setPeople)}
+      {field(t('tip.bill'), bill, setBill)}
+      {field(t('tip.percent'), percent, setPercent)}
+      {field(t('tip.people'), people, setPeople)}
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         {valid ? (
           <View>
-            <Text style={[styles.result, { color: theme.text }]}>Tip: {tip.toFixed(2)}</Text>
-            <Text style={[styles.result, { color: theme.text }]}>Total: {total.toFixed(2)}</Text>
-            <Text style={[styles.result, { color: theme.text }]}>Per person: {each.toFixed(2)}</Text>
+            <Text style={[styles.result, { color: theme.text }]}>{t('tip.tip')}: {tip.toFixed(2)}</Text>
+            <Text style={[styles.result, { color: theme.text }]}>{t('tip.total')}: {total.toFixed(2)}</Text>
+            <Text style={[styles.result, { color: theme.text }]}>{t('tip.each')}: {each.toFixed(2)}</Text>
           </View>
         ) : (
-          <Text style={{ color: theme.secondary }}>Enter the bill amount.</Text>
+          <Text style={{ color: theme.secondary }}>{t('tip.empty')}</Text>
         )}
       </View>
     </ScrollView>

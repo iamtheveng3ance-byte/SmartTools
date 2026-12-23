@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import QRCode from 'react-native-qrcode-svg';
+import { useLanguage } from '../services/LanguageContext';
 
 const MAX_LENGTH = 800;
 
 export default function QRGeneratorScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
   const value = text.trim();
@@ -16,7 +18,7 @@ export default function QRGeneratorScreen({ theme }) {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={[styles.label, { color: theme.secondary }]}>Text or link</Text>
+      <Text style={[styles.label, { color: theme.secondary }]}>{t('qr.label')}</Text>
       <TextInput
         style={[styles.input, { backgroundColor: theme.surface, borderColor: theme.border, color: theme.text }]}
         value={text}
@@ -24,13 +26,13 @@ export default function QRGeneratorScreen({ theme }) {
         multiline
         maxLength={MAX_LENGTH}
         textAlignVertical="top"
-        placeholder="https://example.com or any text"
+        placeholder={t('qr.ph')}
         placeholderTextColor={theme.secondary}
         autoCapitalize="none"
         autoCorrect={false}
       />
       <Text style={{ color: theme.secondary, fontSize: 12, marginBottom: 18 }}>
-        {text.length}/{MAX_LENGTH} characters
+        {text.length}/{MAX_LENGTH} {t('qr.chars')}
       </Text>
 
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -40,13 +42,13 @@ export default function QRGeneratorScreen({ theme }) {
           </View>
         ) : (
           <Text style={{ color: theme.secondary, textAlign: 'center', paddingVertical: 60 }}>
-            Your QR code will appear here.
+            {t('qr.empty')}
           </Text>
         )}
       </View>
 
       <TouchableOpacity style={[styles.button, { borderColor: theme.border }]} onPress={() => setText('')}>
-        <Text style={{ color: theme.text, fontWeight: '700' }}>Clear</Text>
+        <Text style={{ color: theme.text, fontWeight: '700' }}>{t('qr.clear')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 const KEYS = [
   ['C', '±', '%', '÷'],
@@ -33,6 +34,7 @@ function format(value) {
 }
 
 export default function CalculatorScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [display, setDisplay] = useState('0');
   const [stored, setStored] = useState(null);
@@ -175,7 +177,7 @@ export default function CalculatorScreen({ theme }) {
           numberOfLines={1}
           adjustsFontSizeToFit
         >
-          {display}
+          {display === 'Error' ? t('error') : display}
         </Text>
       </View>
 

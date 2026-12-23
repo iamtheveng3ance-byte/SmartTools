@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Switch, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 import * as Crypto from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
 
@@ -37,20 +38,21 @@ function strength(length, options) {
   const sets = Object.keys(SETS).filter((k) => options[k]).length;
   const score = (length >= 12 ? 1 : 0) + (length >= 16 ? 1 : 0) + (sets >= 3 ? 1 : 0) + (sets === 4 ? 1 : 0);
   if (sets === 0) return { label: '—', color: '#748096' };
-  if (score <= 1) return { label: 'Weak', color: '#E5484D' };
-  if (score === 2) return { label: 'Medium', color: '#E69B37' };
-  if (score === 3) return { label: 'Strong', color: '#13A88A' };
-  return { label: 'Very strong', color: '#13A88A' };
+  if (score <= 1) return { label: 'pw.weak', color: '#E5484D' };
+  if (score === 2) return { label: 'pw.medium', color: '#E69B37' };
+  if (score === 3) return { label: 'pw.strong', color: '#13A88A' };
+  return { label: 'pw.vstrong', color: '#13A88A' };
 }
 
 const OPTION_LABELS = [
-  ['lower', 'Lowercase (a-z)'],
-  ['upper', 'Uppercase (A-Z)'],
-  ['numbers', 'Numbers (0-9)'],
-  ['symbols', 'Symbols (!@#$...)'],
+  ['lower', 'pw.lower'],
+  ['upper', 'pw.upper'],
+  ['numbers', 'pw.numbers'],
+  ['symbols', 'pw.symbols'],
 ];
 
 export default function PasswordScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [length, setLength] = useState(16);
   const [options, setOptions] = useState({ lower: true, upper: true, numbers: true, symbols: true });
@@ -93,25 +95,25 @@ export default function PasswordScreen({ theme }) {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
     >
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.cardLabel, { color: theme.secondary }]}>YOUR PASSWORD</Text>
+        <Text style={[styles.cardLabel, { color: theme.secondary }]}>{t('pw.yours')}</Text>
         <Text selectable style={[styles.password, { color: theme.text }]}>
-          {password || 'Select at least one option'}
+          {password || t('pw.select')}
         </Text>
-        <Text style={{ color: s.color, fontWeight: '800', marginTop: 10 }}>{s.label}</Text>
+        <Text style={{ color: s.color, fontWeight: '800', marginTop: 10 }}>{t(s.label)}</Text>
       </View>
 
       <View style={styles.buttons}>
         <TouchableOpacity onPress={() => make()} style={[styles.button, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={{ color: theme.text, fontWeight: '800' }}>Generate new</Text>
+          <Text style={{ color: theme.text, fontWeight: '800' }}>{t('pw.new')}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={copy} style={[styles.button, { backgroundColor: theme.primary, borderColor: theme.primary }]}>
-          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{copied ? 'Copied!' : 'Copy'}</Text>
+          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{copied ? t('pw.copied') : t('pw.copy')}</Text>
         </TouchableOpacity>
       </View>
 
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <View style={styles.lengthRow}>
-          <Text style={{ color: theme.text, fontWeight: '700', flex: 1 }}>Length: {length}</Text>
+          <Text style={{ color: theme.text, fontWeight: '700', flex: 1 }}>{t('pw.length')}: {length}</Text>
           <TouchableOpacity onPress={() => changeLength(-1)} style={[styles.step, { borderColor: theme.border }]}>
             <Text style={{ color: theme.text, fontSize: 20, fontWeight: '800' }}>−</Text>
           </TouchableOpacity>
@@ -122,7 +124,7 @@ export default function PasswordScreen({ theme }) {
 
         {OPTION_LABELS.map(([key, label]) => (
           <View key={key} style={styles.optionRow}>
-            <Text style={{ color: theme.text, flex: 1, fontWeight: '600' }}>{label}</Text>
+            <Text style={{ color: theme.text, flex: 1, fontWeight: '600' }}>{t(label)}</Text>
             <Switch
               value={options[key]}
               onValueChange={() => toggle(key)}
@@ -133,7 +135,7 @@ export default function PasswordScreen({ theme }) {
       </View>
 
       <Text style={{ color: theme.secondary, fontSize: 12, textAlign: 'center' }}>
-        Passwords are generated on your device and are never saved.
+        {t('pw.note')}
       </Text>
     </ScrollView>
   );

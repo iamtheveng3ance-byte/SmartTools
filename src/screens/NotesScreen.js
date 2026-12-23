@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLanguage } from '../services/LanguageContext';
 
 const KEY = 'smarttools-notes';
 
 export default function NotesScreen({ theme }) {
+  const { t } = useLanguage();
   const [items, setItems] = useState([]);
   const [text, setText] = useState('');
   const [ready, setReady] = useState(false);
@@ -15,13 +17,13 @@ export default function NotesScreen({ theme }) {
         if (raw) setItems(JSON.parse(raw));
         setReady(true);
       })
-      .catch(() => Alert.alert('Error', 'Could not load your notes.'));
+      .catch(() => Alert.alert(t('error'), t('notes.load')));
   }, []);
 
   const update = (next) => {
     setItems(next);
     AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() =>
-      Alert.alert('Error', 'Could not save your notes.')
+      Alert.alert(t('error'), t('notes.saveFail'))
     );
   };
 
@@ -34,9 +36,9 @@ export default function NotesScreen({ theme }) {
   const toggle = (id) => update(items.map((i) => (i.id === id ? { ...i, done: !i.done } : i)));
 
   const remove = (id) =>
-    Alert.alert('Delete note?', 'This cannot be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => update(items.filter((i) => i.id !== id)) },
+    Alert.alert(t('notes.del'), t('notes.undo'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('delete'), style: 'destructive', onPress: () => update(items.filter((i) => i.id !== id)) },
     ]);
 
   const card = { backgroundColor: theme.surface, borderColor: theme.border };
@@ -50,13 +52,13 @@ export default function NotesScreen({ theme }) {
       <TextInput
         value={text}
         onChangeText={setText}
-        placeholder="Write a note or task..."
+        placeholder={t('notes.ph')}
         placeholderTextColor={theme.secondary}
         multiline
         style={[styles.box, card, { color: theme.text }]}
       />
       <TouchableOpacity style={[styles.button, { backgroundColor: theme.primary }]} onPress={add}>
-        <Text style={styles.buttonText}>Add</Text>
+        <Text style={styles.buttonText}>{t('add')}</Text>
       </TouchableOpacity>
 
       {items.map((item) => (
@@ -72,7 +74,7 @@ export default function NotesScreen({ theme }) {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => remove(item.id)}>
-            <Text style={{ color: '#E5484D', marginLeft: 12 }}>Delete</Text>
+            <Text style={{ color: '#E5484D', marginLeft: 12 }}>{t('delete')}</Text>
           </TouchableOpacity>
         </View>
       ))}

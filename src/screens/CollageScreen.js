@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
+import { useLanguage } from '../services/LanguageContext';
 
 function grid(cols, rows) {
   const cells = [];
@@ -96,6 +97,7 @@ function Section({ title, theme, children }) {
 }
 
 export default function CollageScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const canvasRef = useRef(null);
@@ -153,7 +155,7 @@ export default function CollageScreen({ theme }) {
   const exportCollage = async () => {
     const filled = photos.slice(0, count).filter(Boolean).length;
     if (filled === 0) {
-      Alert.alert('No photos', 'Add at least one photo first.');
+      Alert.alert(t('collage.none'), t('collage.first'));
       return;
     }
     try {
@@ -170,13 +172,13 @@ export default function CollageScreen({ theme }) {
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(uri, {
           mimeType: format === 'png' ? 'image/png' : 'image/jpeg',
-          dialogTitle: 'Share collage',
+          dialogTitle: t('collage.shareTitle'),
         });
       } else {
-        Alert.alert('Saved', 'Sharing is not available on this device.');
+        Alert.alert(t('collage.saved'), t('collage.noShare'));
       }
     } catch (error) {
-      Alert.alert('Could not export', String((error && error.message) || error));
+      Alert.alert(t('collage.fail'), String((error && error.message) || error));
     } finally {
       setExporting(false);
     }
@@ -231,28 +233,28 @@ export default function CollageScreen({ theme }) {
           onPress={pickAll}
         >
           <Ionicons name="images-outline" size={18} color={theme.primary} />
-          <Text style={{ color: theme.text, fontWeight: '700' }}>Pick photos</Text>
+          <Text style={{ color: theme.text, fontWeight: '700' }}>{t('collage.pick')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: theme.surface, borderColor: theme.border }]}
           onPress={clearAll}
         >
           <Ionicons name="trash-outline" size={18} color="#E5484D" />
-          <Text style={{ color: theme.text, fontWeight: '700' }}>Clear</Text>
+          <Text style={{ color: theme.text, fontWeight: '700' }}>{t('collage.clear')}</Text>
         </TouchableOpacity>
       </View>
 
-      <Section title="LAYOUT" theme={theme}>
+      <Section title={t('collage.layout')} theme={theme}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {LAYOUTS.map((l) => (
             <View key={l.id} style={{ marginRight: 8 }}>
-              <Chip label={l.name} active={l.id === layoutId} onPress={() => setLayoutId(l.id)} theme={theme} />
+              <Chip label={t('collage.' + l.name)} active={l.id === layoutId} onPress={() => setLayoutId(l.id)} theme={theme} />
             </View>
           ))}
         </ScrollView>
       </Section>
 
-      <Section title="CANVAS SIZE" theme={theme}>
+      <Section title={t('collage.size')} theme={theme}>
         <View style={styles.row}>
           {RATIOS.map((r) => (
             <Chip key={r.id} label={r.name} active={r.id === ratioId} onPress={() => setRatioId(r.id)} theme={theme} />
@@ -260,7 +262,7 @@ export default function CollageScreen({ theme }) {
         </View>
       </Section>
 
-      <Section title="SPACING" theme={theme}>
+      <Section title={t('collage.spacing')} theme={theme}>
         <View style={styles.row}>
           <TouchableOpacity
             style={[styles.step, { borderColor: theme.border, backgroundColor: theme.surface }]}
@@ -278,15 +280,15 @@ export default function CollageScreen({ theme }) {
         </View>
       </Section>
 
-      <Section title="CORNERS" theme={theme}>
+      <Section title={t('collage.corners')} theme={theme}>
         <View style={styles.row}>
           {RADII.map((r) => (
-            <Chip key={r.name} label={r.name} active={r.value === radius} onPress={() => setRadius(r.value)} theme={theme} />
+            <Chip key={r.name} label={t('collage.' + r.name)} active={r.value === radius} onPress={() => setRadius(r.value)} theme={theme} />
           ))}
         </View>
       </Section>
 
-      <Section title="BACKGROUND" theme={theme}>
+      <Section title={t('collage.bg')} theme={theme}>
         <View style={styles.row}>
           {BACKGROUNDS.map((c) => (
             <TouchableOpacity
@@ -301,12 +303,12 @@ export default function CollageScreen({ theme }) {
         </View>
       </Section>
 
-      <Section title="EXPORT" theme={theme}>
+      <Section title={t('collage.export')} theme={theme}>
         <View style={styles.row}>
           <Chip label="JPG" active={format === 'jpg'} onPress={() => setFormat('jpg')} theme={theme} />
           <Chip label="PNG" active={format === 'png'} onPress={() => setFormat('png')} theme={theme} />
-          <Chip label="Standard" active={quality === 'standard'} onPress={() => setQuality('standard')} theme={theme} />
-          <Chip label="High" active={quality === 'high'} onPress={() => setQuality('high')} theme={theme} />
+          <Chip label={t('collage.std')} active={quality === 'standard'} onPress={() => setQuality('standard')} theme={theme} />
+          <Chip label={t('collage.high')} active={quality === 'high'} onPress={() => setQuality('high')} theme={theme} />
         </View>
       </Section>
 
@@ -316,7 +318,7 @@ export default function CollageScreen({ theme }) {
         disabled={exporting}
       >
         <Ionicons name="share-outline" size={20} color="#FFFFFF" />
-        <Text style={styles.exportText}>{exporting ? 'Creating...' : 'Save / Share collage'}</Text>
+        <Text style={styles.exportText}>{exporting ? t('collage.creating') : t('collage.save')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

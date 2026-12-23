@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 const money = (v) => v.toFixed(2);
 
 export default function DiscountScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [price, setPrice] = useState('');
   const [discount, setDiscount] = useState('');
@@ -22,11 +24,11 @@ export default function DiscountScreen({ theme }) {
 
   if (filled) {
     if (Number.isNaN(p) || Number.isNaN(dsc)) {
-      error = 'Please enter valid numbers.';
+      error = t('discount.invalid');
     } else if (p < 0) {
-      error = 'Price cannot be negative.';
+      error = t('discount.negative');
     } else if (dsc < 0 || dsc > 100) {
-      error = 'Discount must be between 0 and 100.';
+      error = t('discount.range');
     } else {
       const saved = (p * dsc) / 100;
       result = { saved, final: p - saved };
@@ -44,16 +46,16 @@ export default function DiscountScreen({ theme }) {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={[styles.title, { color: theme.text }]}>Find the final price</Text>
+      <Text style={[styles.title, { color: theme.text }]}>{t('discount.title')}</Text>
 
-      <Text style={[styles.label, { color: theme.secondary }]}>Original price</Text>
+      <Text style={[styles.label, { color: theme.secondary }]}>{t('discount.price')}</Text>
       <TextInput style={inputStyle} value={price} onChangeText={setPrice} keyboardType="numeric" placeholder="0.00" placeholderTextColor={theme.secondary} />
 
-      <Text style={[styles.label, { color: theme.secondary }]}>Discount (%)</Text>
+      <Text style={[styles.label, { color: theme.secondary }]}>{t('discount.percent')}</Text>
       <TextInput style={inputStyle} value={discount} onChangeText={setDiscount} keyboardType="numeric" placeholder="0" placeholderTextColor={theme.secondary} />
 
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.cardLabel, { color: theme.secondary }]}>FINAL PRICE</Text>
+        <Text style={[styles.cardLabel, { color: theme.secondary }]}>{t('discount.final')}</Text>
         {error ? (
           <Text style={{ color: '#E5484D', fontWeight: '600' }}>{error}</Text>
         ) : result ? (
@@ -61,7 +63,7 @@ export default function DiscountScreen({ theme }) {
             <Text style={[styles.big, { color: theme.primary }]}>{money(result.final)}</Text>
             <View style={[styles.divider, { backgroundColor: theme.border }]} />
             <Text style={[styles.info, { color: theme.secondary }]}>
-              You save: <Text style={{ color: theme.text, fontWeight: '700' }}>{money(result.saved)}</Text>
+              {t('discount.save')}: <Text style={{ color: theme.text, fontWeight: '700' }}>{money(result.saved)}</Text>
             </Text>
           </>
         ) : (
@@ -70,7 +72,7 @@ export default function DiscountScreen({ theme }) {
       </View>
 
       <TouchableOpacity style={[styles.resetButton, { borderColor: theme.border }]} onPress={reset}>
-        <Text style={{ color: theme.text, fontWeight: '700' }}>Reset</Text>
+        <Text style={{ color: theme.text, fontWeight: '700' }}>{t('discount.reset')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

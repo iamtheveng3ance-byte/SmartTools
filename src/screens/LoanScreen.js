@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useLanguage } from '../services/LanguageContext';
 
 export default function LoanScreen({ theme }) {
+  const { t } = useLanguage();
   const [amount, setAmount] = useState('');
   const [rate, setRate] = useState('');
   const [months, setMonths] = useState('');
@@ -34,18 +36,18 @@ export default function LoanScreen({ theme }) {
       contentContainerStyle={{ padding: 20 }}
       keyboardShouldPersistTaps="handled"
     >
-      {field('Loan amount', amount, setAmount)}
-      {field('Yearly interest rate (%)', rate, setRate)}
-      {field('Duration (months)', months, setMonths)}
+      {field(t('loan.amount'), amount, setAmount)}
+      {field(t('loan.rate'), rate, setRate)}
+      {field(t('loan.months'), months, setMonths)}
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         {valid ? (
           <View>
-            <Text style={[styles.result, { color: theme.text }]}>Monthly installment: {emi.toFixed(2)}</Text>
-            <Text style={[styles.result, { color: theme.text }]}>Total interest: {interest.toFixed(2)}</Text>
-            <Text style={[styles.result, { color: theme.text }]}>Total payment: {total.toFixed(2)}</Text>
+            <Text style={[styles.result, { color: theme.text }]}>{t('loan.emi')}: {emi.toFixed(2)}</Text>
+            <Text style={[styles.result, { color: theme.text }]}>{t('loan.interest')}: {interest.toFixed(2)}</Text>
+            <Text style={[styles.result, { color: theme.text }]}>{t('loan.payment')}: {total.toFixed(2)}</Text>
           </View>
         ) : (
-          <Text style={{ color: theme.secondary }}>Enter amount and duration.</Text>
+          <Text style={{ color: theme.secondary }}>{t('loan.empty')}</Text>
         )}
       </View>
     </ScrollView>

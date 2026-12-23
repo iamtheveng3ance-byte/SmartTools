@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 const CATEGORIES = [
   {
@@ -73,13 +74,14 @@ function formatNumber(v) {
 }
 
 function Chips({ units, selected, onSelect, theme }) {
+  const { t } = useLanguage();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
       {units.map((u, i) => {
         const active = i === selected;
         return (
           <TouchableOpacity
-            key={u.name}
+            key={t('unit.' + u.name)}
             onPress={() => onSelect(i)}
             style={[
               styles.chip,
@@ -100,6 +102,7 @@ function Chips({ units, selected, onSelect, theme }) {
 }
 
 export default function UnitConverterScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [catIndex, setCatIndex] = useState(0);
   const [fromIndex, setFromIndex] = useState(0);
@@ -127,7 +130,7 @@ export default function UnitConverterScreen({ theme }) {
   let error = '';
   if (value.trim() !== '') {
     if (Number.isNaN(num)) {
-      error = 'Please enter a valid number.';
+      error = t('conv.invalid');
     } else {
       resultText = `${formatNumber(convert(category, num, fromUnit, toUnit))} ${toUnit.symbol}`;
     }
@@ -141,7 +144,7 @@ export default function UnitConverterScreen({ theme }) {
     >
       <Chips units={CATEGORIES} selected={catIndex} onSelect={chooseCategory} theme={theme} />
 
-      <Text style={[styles.label, { color: theme.secondary }]}>From</Text>
+      <Text style={[styles.label, { color: theme.secondary }]}>{t('conv.from')}</Text>
       <Chips units={category.units} selected={fromIndex} onSelect={setFromIndex} theme={theme} />
 
       <TextInput
@@ -149,19 +152,19 @@ export default function UnitConverterScreen({ theme }) {
         value={value}
         onChangeText={setValue}
         keyboardType="numeric"
-        placeholder={`Enter value in ${fromUnit.symbol}`}
+        placeholder={t('conv.enter', { unit: fromUnit.symbol })}
         placeholderTextColor={theme.secondary}
       />
 
       <TouchableOpacity style={[styles.swap, { borderColor: theme.border, backgroundColor: theme.surface }]} onPress={swap}>
-        <Text style={{ color: theme.primary, fontWeight: '800' }}>⇅  Swap units</Text>
+        <Text style={{ color: theme.primary, fontWeight: '800' }}>⇅  {t('conv.swap')}</Text>
       </TouchableOpacity>
 
-      <Text style={[styles.label, { color: theme.secondary }]}>To</Text>
+      <Text style={[styles.label, { color: theme.secondary }]}>{t('conv.to')}</Text>
       <Chips units={category.units} selected={toIndex} onSelect={setToIndex} theme={theme} />
 
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <Text style={[styles.cardLabel, { color: theme.secondary }]}>RESULT</Text>
+        <Text style={[styles.cardLabel, { color: theme.secondary }]}>{t('conv.result')}</Text>
         {error ? (
           <Text style={{ color: '#E5484D', fontWeight: '600' }}>{error}</Text>
         ) : (

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 function analyze(text) {
   const trimmed = text.trim();
@@ -27,6 +28,7 @@ function Stat({ label, value, theme }) {
 }
 
 export default function WordCounterScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
   const s = analyze(text);
@@ -43,21 +45,21 @@ export default function WordCounterScreen({ theme }) {
         onChangeText={setText}
         multiline
         textAlignVertical="top"
-        placeholder="Type or paste your text here..."
+        placeholder={t('text.placeholder')}
         placeholderTextColor={theme.secondary}
       />
 
       <View style={styles.grid}>
-        <Stat label="Words" value={s.words} theme={theme} />
-        <Stat label="Characters" value={s.characters} theme={theme} />
-        <Stat label="No spaces" value={s.noSpaces} theme={theme} />
-        <Stat label="Sentences" value={s.sentences} theme={theme} />
-        <Stat label="Paragraphs" value={s.paragraphs} theme={theme} />
-        <Stat label="Reading (min)" value={s.minutes} theme={theme} />
+        <Stat label={t('words.words')} value={s.words} theme={theme} />
+        <Stat label={t('words.chars')} value={s.characters} theme={theme} />
+        <Stat label={t('words.noSpaces')} value={s.noSpaces} theme={theme} />
+        <Stat label={t('words.sentences')} value={s.sentences} theme={theme} />
+        <Stat label={t('words.paragraphs')} value={s.paragraphs} theme={theme} />
+        <Stat label={t('words.minutes')} value={s.minutes} theme={theme} />
       </View>
 
       <TouchableOpacity style={[styles.button, { borderColor: theme.border }]} onPress={() => setText('')}>
-        <Text style={{ color: theme.text, fontWeight: '700' }}>Clear text</Text>
+        <Text style={{ color: theme.text, fontWeight: '700' }}>{t('text.clear')}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

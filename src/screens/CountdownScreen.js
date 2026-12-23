@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Vibration, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -13,6 +14,7 @@ function formatMs(ms) {
 }
 
 export default function CountdownScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [hours, setHours] = useState('');
   const [minutes, setMinutes] = useState('');
@@ -71,22 +73,22 @@ export default function CountdownScreen({ theme }) {
     <View style={[styles.container, { backgroundColor: theme.background, paddingBottom: insets.bottom + 16 }]}>
       <View style={styles.timeArea}>
         <Text style={[styles.time, { color: mode === 'done' ? '#E5484D' : theme.text }]} numberOfLines={1} adjustsFontSizeToFit>
-          {showInputs ? (mode === 'done' ? "Time's up!" : '00:00:00') : formatMs(remaining)}
+          {showInputs ? (mode === 'done' ? t('time.up') : '00:00:00') : formatMs(remaining)}
         </Text>
       </View>
 
       {showInputs && (
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.label, { color: theme.secondary }]}>Hours</Text>
+            <Text style={[styles.label, { color: theme.secondary }]}>{t('time.hours')}</Text>
             <TextInput style={inputStyle} value={hours} onChangeText={setHours} keyboardType="numeric" maxLength={2} placeholder="0" placeholderTextColor={theme.secondary} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.label, { color: theme.secondary }]}>Minutes</Text>
+            <Text style={[styles.label, { color: theme.secondary }]}>{t('time.minutes')}</Text>
             <TextInput style={inputStyle} value={minutes} onChangeText={setMinutes} keyboardType="numeric" maxLength={2} placeholder="0" placeholderTextColor={theme.secondary} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.label, { color: theme.secondary }]}>Seconds</Text>
+            <Text style={[styles.label, { color: theme.secondary }]}>{t('time.seconds')}</Text>
             <TextInput style={inputStyle} value={seconds} onChangeText={setSeconds} keyboardType="numeric" maxLength={2} placeholder="0" placeholderTextColor={theme.secondary} />
           </View>
         </View>
@@ -98,14 +100,14 @@ export default function CountdownScreen({ theme }) {
           onPress={reset}
           style={[styles.button, { backgroundColor: theme.surface, borderColor: theme.border, opacity: mode === 'idle' ? 0.4 : 1 }]}
         >
-          <Text style={{ color: theme.text, fontWeight: '800' }}>Reset</Text>
+          <Text style={{ color: theme.text, fontWeight: '800' }}>{t('time.reset')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={mode === 'running' ? pause : start}
           style={[styles.button, { backgroundColor: theme.primary, borderColor: theme.primary }]}
         >
           <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>
-            {mode === 'running' ? 'Pause' : mode === 'paused' ? 'Resume' : 'Start'}
+            {mode === 'running' ? t('time.pause') : mode === 'paused' ? t('time.resume') : t('time.start')}
           </Text>
         </TouchableOpacity>
       </View>

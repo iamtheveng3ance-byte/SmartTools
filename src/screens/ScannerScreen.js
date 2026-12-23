@@ -5,6 +5,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../services/LanguageContext';
 
 const BARCODE_TYPES = [
   'qr',
@@ -25,6 +26,7 @@ const BARCODE_TYPES = [
 const isUrl = (text) => /^https?:\/\//i.test(text.trim());
 
 export default function ScannerScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
@@ -41,17 +43,17 @@ export default function ScannerScreen({ theme }) {
     return (
       <View style={[styles.center, { backgroundColor: theme.background }]}>
         <Ionicons name="camera-outline" size={56} color={theme.primary} />
-        <Text style={[styles.permTitle, { color: theme.text }]}>Camera access needed</Text>
+        <Text style={[styles.permTitle, { color: theme.text }]}>{t('scan.need')}</Text>
         <Text style={{ color: theme.secondary, textAlign: 'center', marginBottom: 20 }}>
-          SmartTools uses the camera only to scan QR codes and barcodes. Nothing is uploaded.
+          {t('scan.why')}
         </Text>
         {permission.canAskAgain ? (
           <TouchableOpacity style={[styles.bigButton, { backgroundColor: theme.primary }]} onPress={requestPermission}>
-            <Text style={styles.bigButtonText}>Allow camera</Text>
+            <Text style={styles.bigButtonText}>{t('scan.allow')}</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity style={[styles.bigButton, { backgroundColor: theme.primary }]} onPress={() => Linking.openSettings()}>
-            <Text style={styles.bigButtonText}>Open settings</Text>
+            <Text style={styles.bigButtonText}>{t('scan.settings')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -81,7 +83,7 @@ export default function ScannerScreen({ theme }) {
     try {
       await Linking.openURL(result.data.trim());
     } catch (error) {
-      Alert.alert('Cannot open link', 'This link could not be opened.');
+      Alert.alert(t('scan.noLink'), t('scan.noLinkMsg'));
     }
   };
 
@@ -89,7 +91,7 @@ export default function ScannerScreen({ theme }) {
     try {
       await Linking.openURL('https://www.google.com/search?q=' + encodeURIComponent(result.data));
     } catch (error) {
-      Alert.alert('Cannot open browser', 'Could not open the web search.');
+      Alert.alert(t('scan.noBrowser'), t('scan.noSearch'));
     }
   };
 
@@ -124,7 +126,7 @@ export default function ScannerScreen({ theme }) {
         {result ? (
           <>
             <Text style={{ color: theme.secondary, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 }}>
-              {result.type.toUpperCase().replace('_', '-')} SCANNED
+              {t('scan.scanned', { type: result.type.toUpperCase().replace('_', '-') })}
             </Text>
             <Text selectable style={[styles.value, { color: theme.text }]} numberOfLines={4}>
               {result.data}
@@ -134,31 +136,31 @@ export default function ScannerScreen({ theme }) {
               {isUrl(result.data) ? (
                 <TouchableOpacity style={[styles.action, { backgroundColor: theme.primary }]} onPress={openLink}>
                   <Ionicons name="open-outline" size={18} color="#FFFFFF" />
-                  <Text style={styles.actionTextLight}>Open link</Text>
+                  <Text style={styles.actionTextLight}>{t('scan.openLink')}</Text>
                 </TouchableOpacity>
               ) : (
                 <TouchableOpacity style={[styles.action, { backgroundColor: theme.primary }]} onPress={searchOnline}>
                   <Ionicons name="search-outline" size={18} color="#FFFFFF" />
-                  <Text style={styles.actionTextLight}>Search online</Text>
+                  <Text style={styles.actionTextLight}>{t('scan.search')}</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity style={[styles.action, { borderColor: theme.border, borderWidth: 1 }]} onPress={copy}>
                 <Ionicons name="copy-outline" size={18} color={theme.text} />
-                <Text style={{ color: theme.text, fontWeight: '700' }}>{copied ? 'Copied!' : 'Copy'}</Text>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>{copied ? t('scan.copied') : t('scan.copy')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.action, { borderColor: theme.border, borderWidth: 1 }]} onPress={share}>
                 <Ionicons name="share-outline" size={18} color={theme.text} />
-                <Text style={{ color: theme.text, fontWeight: '700' }}>Share</Text>
+                <Text style={{ color: theme.text, fontWeight: '700' }}>{t('scan.share')}</Text>
               </TouchableOpacity>
             </View>
 
             <TouchableOpacity style={[styles.again, { borderColor: theme.border }]} onPress={() => setResult(null)}>
-              <Text style={{ color: theme.text, fontWeight: '800' }}>Scan again</Text>
+              <Text style={{ color: theme.text, fontWeight: '800' }}>{t('scan.again')}</Text>
             </TouchableOpacity>
           </>
         ) : (
           <Text style={{ color: theme.secondary, textAlign: 'center', lineHeight: 21 }}>
-            Point the camera at a QR code or barcode. It will be scanned automatically.
+            {t('scan.hint')}
           </Text>
         )}
       </View>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../services/LanguageContext';
 
 const pad = (n, size = 2) => String(n).padStart(size, '0');
 
@@ -16,6 +17,7 @@ function formatTime(ms) {
 }
 
 export default function StopwatchScreen({ theme }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
@@ -69,14 +71,14 @@ export default function StopwatchScreen({ theme }) {
           onPress={reset}
           style={[styles.button, { backgroundColor: theme.surface, borderColor: theme.border, opacity: canReset ? 1 : 0.4 }]}
         >
-          <Text style={{ color: theme.text, fontWeight: '800' }}>Reset</Text>
+          <Text style={{ color: theme.text, fontWeight: '800' }}>{t('time.reset')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={running ? pause : start}
           style={[styles.button, { backgroundColor: theme.primary, borderColor: theme.primary }]}
         >
-          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{running ? 'Pause' : elapsed > 0 ? 'Resume' : 'Start'}</Text>
+          <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>{running ? t('time.pause') : elapsed > 0 ? t('time.resume') : t('time.start')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -84,14 +86,14 @@ export default function StopwatchScreen({ theme }) {
           onPress={lap}
           style={[styles.button, { backgroundColor: theme.surface, borderColor: theme.border, opacity: running ? 1 : 0.4 }]}
         >
-          <Text style={{ color: theme.text, fontWeight: '800' }}>Lap</Text>
+          <Text style={{ color: theme.text, fontWeight: '800' }}>{t('time.lap')}</Text>
         </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.laps} showsVerticalScrollIndicator={false}>
         {laps.map((l, i) => (
           <View key={laps.length - i} style={[styles.lapRow, { borderBottomColor: theme.border }]}>
-            <Text style={{ color: theme.secondary, fontWeight: '700' }}>Lap {laps.length - i}</Text>
+            <Text style={{ color: theme.secondary, fontWeight: '700' }}>{t('time.lap')} {laps.length - i}</Text>
             <Text style={{ color: theme.text, fontWeight: '700' }}>{formatTime(l.split)}</Text>
             <Text style={{ color: theme.secondary }}>{formatTime(l.total)}</Text>
           </View>
