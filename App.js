@@ -71,6 +71,8 @@ import ClassesScreen from './src/screens/ClassesScreen';
 import ClassScreen from './src/screens/ClassScreen';
 import OnlineQuizScreen from './src/screens/OnlineQuizScreen';
 import OnlineMarkingScreen from './src/screens/OnlineMarkingScreen';
+import AnalyticsScreen from './src/screens/AnalyticsScreen';
+import AlertsScreen from './src/screens/AlertsScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -117,6 +119,8 @@ const TOOL_SCREENS = [
   { name: 'Class', title: 'Class', Component: ClassScreen },
   { name: 'OnlineQuiz', title: 'Online Quiz', Component: OnlineQuizScreen },
   { name: 'OnlineMarking', title: 'Marking', Component: OnlineMarkingScreen },
+  { name: 'Analytics', title: 'Analytics', Component: AnalyticsScreen },
+  { name: 'Alerts', title: 'Alerts', Component: AlertsScreen },
   { name: 'SubjectDetail', title: 'Subject', Component: SubjectDetailScreen },
   { name: 'Attendance', title: 'Attendance', Component: AttendanceScreen },
   { name: 'Reports', title: 'Attendance Reports', Component: ReportsScreen },

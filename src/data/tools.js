@@ -31,5 +31,7 @@ export const tools = [
   { name: 'Smart Studio', icon: 'sparkles-outline', category: 'Smart Studio', screen: 'Studio' },
   { name: 'Smart Campus', icon: 'school-outline', category: 'Smart Campus', screen: 'Campus' },
   { name: 'Campus Account', icon: 'person-circle-outline', category: 'Smart Campus', screen: 'Account' },
+  { name: 'Campus Analytics', icon: 'bar-chart-outline', category: 'Smart Campus', screen: 'Analytics' },
+  { name: 'Campus Alerts', icon: 'notifications-outline', category: 'Smart Campus', screen: 'Alerts' },
   { name: 'Image to PDF', icon: 'document-outline', category: 'Smart Studio', screen: 'ImageToPdf' },
 ];
