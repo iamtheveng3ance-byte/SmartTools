@@ -73,6 +73,7 @@ import PdfManagerScreen from './src/screens/PdfManagerScreen';
 import AccountScreen from './src/screens/AccountScreen';
 import ClassesScreen from './src/screens/ClassesScreen';
 import ClassScreen from './src/screens/ClassScreen';
+import StudyScreen from './src/screens/StudyScreen';
 import OnlineQuizScreen from './src/screens/OnlineQuizScreen';
 import OnlineMarkingScreen from './src/screens/OnlineMarkingScreen';
 import AnalyticsScreen from './src/screens/AnalyticsScreen';
@@ -117,6 +118,7 @@ const TOOL_SCREENS = [
   { name: 'Notebooks', title: 'Digital Notebook', Component: NotebooksScreen },
   { name: 'Collage', title: 'Collage Maker', Component: CollageScreen },
   { name: 'Studio', title: 'Smart Studio', Component: StudioScreen },
+  { name: 'Study', title: 'Study', Component: StudyScreen },
   { name: 'Campus', title: 'Smart Campus', Component: CampusScreen },
   { name: 'Account', title: 'My Account', Component: AccountScreen },
   { name: 'Classes', title: 'Meri Classes', Component: ClassesScreen },

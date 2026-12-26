@@ -7,6 +7,7 @@ export const categories = [
   { name: 'Productivity', icon: 'checkbox-outline', color: '#25A6C7' },
   { name: 'Digital Tools', icon: 'key-outline', color: '#7B61FF' },
   { name: 'Smart Studio', icon: 'camera-outline', color: '#E5484D' },
+  { name: 'Study', icon: 'book-outline', category: 'Smart Campus', screen: 'Study' },
   { name: 'Smart Campus', icon: 'school-outline', color: '#4777FF' },
 ];
 
