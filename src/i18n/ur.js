@@ -797,4 +797,12 @@ export default {
   'study.score': 'آپ کے نمبر',
   'study.check': 'جوابات چیک کریں',
   'study.retry': 'دوبارہ کوشش کریں',
+  'tutor.title': 'AI استاد',
+  'tutor.note': 'AI غلطی کر سکتا ہے۔ کتاب یا استاد سے تصدیق کریں۔',
+  'tutor.easy': 'آسان الفاظ میں سمجھائیں',
+  'tutor.example': 'روزمرہ کی مثال دیں',
+  'tutor.quiz': 'مجھ سے ایک سوال پوچھیں',
+  'tutor.ph': 'اس باب کے بارے میں پوچھیں...',
+  'tutor.send': 'پوچھیں',
+  'tutor.wait': 'سوچ رہا ہے...',
 };

@@ -797,4 +797,12 @@ export default {
   'study.score': 'درجتك',
   'study.check': 'تحقق من الإجابات',
   'study.retry': 'حاول مرة أخرى',
+  'tutor.title': 'المعلم الذكي',
+  'tutor.note': 'قد يخطئ الذكاء الاصطناعي. تحقق من كتابك أو معلمك.',
+  'tutor.easy': 'اشرح بكلمات بسيطة',
+  'tutor.example': 'أعطني مثالًا من الحياة',
+  'tutor.quiz': 'اسألني سؤالًا',
+  'tutor.ph': 'اسأل عن هذا الفصل...',
+  'tutor.send': 'اسأل',
+  'tutor.wait': 'جارٍ التفكير...',
 };

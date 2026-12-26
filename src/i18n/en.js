@@ -797,4 +797,12 @@ export default {
   'study.score': 'Your score',
   'study.check': 'Check answers',
   'study.retry': 'Try again',
+  'tutor.title': 'AI Tutor',
+  'tutor.note': 'AI can make mistakes. Check with your book or teacher.',
+  'tutor.easy': 'Explain in easy words',
+  'tutor.example': 'Give a real-life example',
+  'tutor.quiz': 'Ask me a question',
+  'tutor.ph': 'Ask about this chapter...',
+  'tutor.send': 'Ask',
+  'tutor.wait': 'Thinking...',
 };

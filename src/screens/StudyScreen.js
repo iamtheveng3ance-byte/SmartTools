@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
+import ChapterTutor from '../components/ChapterTutor';
 import { Button, Card, Page, styles, useServer } from '../components/OnlineUI';
 import { useLanguage } from '../services/LanguageContext';
 import { get } from '../services/online';
@@ -97,6 +98,7 @@ export default function StudyScreen({ theme }) {
             label={checked ? t('study.retry') : t('study.check')}
             onPress={() => { if (checked) setAnswers({}); setChecked(!checked); }}
           />
+          <ChapterTutor key={chapter.id} theme={theme} classNo={path[0]} board={path[1]} subject={path[3]} chapter={chapter} />
         </>
       )}
     </Page>
