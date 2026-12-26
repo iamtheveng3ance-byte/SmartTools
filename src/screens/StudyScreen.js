@@ -1,5 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
+import StudyAdmin from '../components/StudyAdmin';
 import ChapterTutor from '../components/ChapterTutor';
 import { Button, Card, Page, styles, useServer } from '../components/OnlineUI';
 import { useLanguage } from '../services/LanguageContext';
@@ -14,6 +15,12 @@ export default function StudyScreen({ theme }) {
   const [chapter, setChapter] = useState(null);
   const [answers, setAnswers] = useState({});
   const [checked, setChecked] = useState(false);
+
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  useEffect(() => {
+    supabase?.rpc('is_study_admin').then(({ data }) => setIsAdmin(data === true));
+  }, []);
 
   const matches = (subjects) => subjects.filter((s) => path.every((v, i) => s[STEPS[i]] === v));
 
@@ -44,8 +51,13 @@ export default function StudyScreen({ theme }) {
     </TouchableOpacity>
   );
 
+  if (adminOpen) {
+    return <StudyAdmin theme={theme} onClose={() => { setAdminOpen(false); server.reload(); }} />;
+  }
+
   return (
     <Page theme={theme} server={server}>
+      {isAdmin && !path.length && <Button theme={theme} label="Admin: add chapter" onPress={() => setAdminOpen(true)} />}
       {path.length > 0 && <Button theme={theme} outline label={t('study.back')} onPress={back} />}
       <Text style={{ color: theme.secondary, marginVertical: 8 }}>
         {path.length ? path.join(' › ') : t('study.pickClass')}
