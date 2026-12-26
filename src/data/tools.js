@@ -21,6 +21,7 @@ export const tools = [
   { name: 'Stopwatch', icon: 'stopwatch-outline', category: 'Date & Time', screen: 'Stopwatch' },
   { name: 'Countdown Timer', icon: 'timer-outline', category: 'Date & Time', screen: 'Countdown' },
   { name: 'Password Generator', icon: 'key-outline', category: 'Digital Tools', screen: 'Password' },
+  { name: 'AI Assistant', icon: 'chatbubbles-outline', category: 'Digital Tools', screen: 'Assistant' },
   { name: 'QR Generator', icon: 'qr-code-outline', category: 'QR Tools', screen: 'QRGenerator' },
   { name: 'QR & Barcode Scanner', icon: 'scan-outline', category: 'QR Tools', screen: 'Scanner' },
   { name: 'Tip Calculator', icon: 'cash-outline', category: 'Calculators', screen: 'Tip' },

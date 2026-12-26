@@ -8,7 +8,7 @@ const CARDS = [
   { key: 'measurement', icon: 'resize-outline', color: '#E5484D', screen: null },
   { key: 'scanner', icon: 'scan-outline', color: '#4777FF', screen: 'DocScanner' },
   { key: 'imagePdf', icon: 'document-outline', color: '#E69B37', screen: 'ImageToPdf' },
-  { key: 'pdfManager', icon: 'documents-outline', color: '#A16BF5', screen: null },
+  { key: 'pdfManager', icon: 'documents-outline', color: '#A16BF5', screen: 'PdfManager' },
   { key: 'collage', icon: 'grid-outline', color: '#13A88A', screen: 'Collage' },
   { key: 'notebook', icon: 'book-outline', color: '#25A6C7', screen: 'Notebooks' },
 ];

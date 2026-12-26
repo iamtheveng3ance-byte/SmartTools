@@ -64,10 +64,12 @@ import QuizEditorScreen from './src/screens/QuizEditorScreen';
 import QuizResultsScreen from './src/screens/QuizResultsScreen';
 import QuizAttemptScreen from './src/screens/QuizAttemptScreen';
 import ScannerScreen from './src/screens/ScannerScreen';
+import AssistantScreen from './src/screens/AssistantScreen';
 import NotebookNotesScreen from './src/screens/NotebookNotesScreen';
 import NoteEditorScreen from './src/screens/NoteEditorScreen';
 import ImageToPdfScreen from './src/screens/ImageToPdfScreen';
 import DocumentScannerScreen from './src/screens/DocumentScannerScreen';
+import PdfManagerScreen from './src/screens/PdfManagerScreen';
 import AccountScreen from './src/screens/AccountScreen';
 import ClassesScreen from './src/screens/ClassesScreen';
 import ClassScreen from './src/screens/ClassScreen';
@@ -134,10 +136,12 @@ const TOOL_SCREENS = [
   { name: 'QuizResults', title: 'Quiz Results', Component: QuizResultsScreen },
   { name: 'QuizAttempt', title: 'Attempt', Component: QuizAttemptScreen },
   { name: 'Scanner', title: 'QR & Barcode Scanner', Component: ScannerScreen },
+    { name: 'Assistant', title: 'AI Assistant', Component: AssistantScreen },
   { name: 'NotebookNotes', title: 'Notebook', Component: NotebookNotesScreen },
   { name: 'NoteEditor', title: 'Note', Component: NoteEditorScreen },
   { name: 'ImageToPdf', title: 'Image to PDF', Component: ImageToPdfScreen },
   { name: 'DocScanner', title: 'Document Scanner', Component: DocumentScannerScreen },
+  { name: 'PdfManager', title: 'PDF Manager', Component: PdfManagerScreen },
 ];
 
 function Header({ title, theme }) {
